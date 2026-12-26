@@ -1,11 +1,13 @@
 import source from "./encoder.worker.js?raw";
-import rows from "./pip-index.json";
+
 import { nearest, unpack } from "./retrieval";
 
 let index;
 export function createSearch() {
   let worker, idle, timer, rejectPending;
+  let revision = 0;
   function close() {
+    revision++;
     clearTimeout(idle);
     clearTimeout(timer);
     worker?.terminate();
@@ -13,7 +15,17 @@ export function createSearch() {
     rejectPending?.(Error("Search stopped"));
     rejectPending = null;
   }
-  function find(q, progress) {
+  async function find(q, progress) {
+    if (!index) {
+      const task = ++revision;
+      const rows =
+        window.DMG.localIndex ??
+        (await fetch("./pip-index.json", {
+          signal: AbortSignal.timeout(12000),
+        }).then((r) => r.json()));
+      if (task !== revision) throw Error("Search cancelled");
+      index = unpack(rows);
+    }
     clearTimeout(idle);
     if (!worker) {
       const url = URL.createObjectURL(
@@ -36,7 +48,6 @@ export function createSearch() {
         clearTimeout(timer);
         rejectPending = null;
         try {
-          index ??= unpack(rows);
           resolve(nearest(data.vectors[0], index));
         } catch (error) {
           reject(error);

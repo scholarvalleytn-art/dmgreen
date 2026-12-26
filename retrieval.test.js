@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { knowledge } from "./src/knowledge.js";
 import { lookup, canSearch, unpack, nearest } from "./src/retrieval.js";
-const index = unpack(JSON.parse(readFileSync("src/pip-index.json", "utf8")));
+const index = unpack(JSON.parse(readFileSync("public/pip-index.json", "utf8")));
 test("each bilingual question retrieves its own answer without downloading a model", () => {
   assert.equal(knowledge.length, index.length);
   knowledge.forEach((topic, id) => {

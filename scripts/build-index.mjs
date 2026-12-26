@@ -45,7 +45,7 @@ try {
       anchors: knowledge.map((k) => k.questions.slice(0, 4)),
     },
   );
-  writeFileSync("src/pip-index.json", JSON.stringify(rows) + "\n");
+  writeFileSync("public/pip-index.json", JSON.stringify(rows) + "\n");
   console.log(rows.length, "indexed topics");
 } finally {
   await browser.close();

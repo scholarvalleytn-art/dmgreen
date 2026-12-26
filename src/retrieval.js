@@ -20,6 +20,20 @@ export function lookup(q) {
 }
 export function canSearch(q, base) {
   const x = normalise(q);
+  if (
+    /^(merci|thank you|thanks|salut|how are you|comment ca va|who are you|qui es tu|can you help|what do you do)\b/.test(
+      x,
+    )
+  )
+    return false;
+  // A recognised service request already has a useful package menu.
+  if (
+    base.kind === "menu" &&
+    /^(?:(?:i need|we need|je veux|je souhaite|i want|what is|what s|c est quoi|explain|tell me about) )?(?:(?:a|an|une?|l|the) )?(?:epd|pcf|lca|acv|bilan carbone|product carbon footprint|empreinte carbone produit|life cycle assessment|analyse du cycle de vie|corporate carbon footprint)$/.test(
+      x,
+    )
+  )
+    return false;
   // Keep account data, transactional requests, explicit exclusions and scope limits out of semantic routing.
   return (
     ["clarify", "menu"].includes(base.kind) &&
@@ -54,4 +68,14 @@ export function nearest(vector, index) {
   const [best, next] = scores;
   if (!(best.score >= 0.64 && best.score - next.score >= 0.045)) return null;
   return answerFor(best.id, true);
+}
+export function allowAutomaticSearch({ onLine, connection, deviceMemory }) {
+  return (
+    onLine !== false &&
+    !connection?.saveData &&
+    !connection?.metered &&
+    connection?.type !== "cellular" &&
+    !["slow-2g", "2g", "3g"].includes(connection?.effectiveType) &&
+    !(deviceMemory && deviceMemory <= 2)
+  );
 }
