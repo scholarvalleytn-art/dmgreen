@@ -381,3 +381,48 @@
     gap: 30px;
   }
 }
+.servicePicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.7rem 0;
+}
+.servicePicker button {
+  font-weight: 650;
+  padding: 0.6em 1.2em;
+  border: 1px solid var(--line);
+  border-radius: 2em;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.servicePicker button:hover {
+  background: var(--mist);
+}
+.servicePicker button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--mist);
+  border-color: var(--ink);
+}
+.serviceTitle {
+  margin: 1.4em 0 0;
+}
+.packages h4 {
+  margin: 0;
+  font: 720 clamp(21px, 1.8vw, 30px)/1.16 var(--display);
+  letter-spacing: -0.025em;
+}
+.packages {
+  animation: arrive 0.22s ease-out;
+}
+@media (max-width: 620px) {
+  .servicePicker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .servicePicker button {
+    padding: 0.6em 0.35em;
+    font-size: 0.94em;
+    border-radius: 14px;
+  }
+}

@@ -346,7 +346,10 @@ function Projects({ t }) {
 }
 
 function Pricing({ t, request, lang }) {
-  const packs = window.DMG.packages.map(({ title, description, items }) => [
+  const [index, choose] = useState(0);
+  const services = window.DMG.services;
+  const service = services[index];
+  const packs = service.plans.map(({ title, description, items }) => [
     t(...title),
     t(...description),
     ...items.map((pair) => t(...pair)),
@@ -364,15 +367,29 @@ function Pricing({ t, request, lang }) {
     );
   return (
     <section className="show" id="pricing">
-      <strong>{t("Prestations ACV", "LCA services")}</strong>
+      <strong>{t("Nos formules", "Our packages")}</strong>
       <h2>{t("Tarifs", "Pricing")}</h2>
       <p>
         {t(
-          "Prix indicatifs hors taxes par étude. Nous confirmons le devis après un échange de 30 minutes sur vos produits et vos données.",
-          "Indicative prices per study, excluding tax. We confirm your quote after a 30-minute discussion about your products and data.",
+          "Prix indicatifs hors taxes par étude. Nous confirmons le devis après un échange de 30 minutes sur votre projet et vos données.",
+          "Indicative prices per study, excluding tax. We confirm your quote after a 30-minute discussion about your project and data.",
         )}
       </p>
-      <div className="packages">
+      <div
+        className="servicePicker"
+        role="group"
+        aria-label={t("Choisir une prestation", "Choose a service")}
+      >
+        {services.map(({ label }, i) => (
+          <button key={i} aria-pressed={index === i} onClick={() => choose(i)}>
+            {t(...label)}
+          </button>
+        ))}
+      </div>
+      <h3 className="serviceTitle" aria-live="polite">
+        {t(...service.heading)}
+      </h3>
+      <div className="packages" key={index}>
         {packs.map(([name, desc, ...list], i) => (
           <div key={i}>
             {i === 1 && (
@@ -380,9 +397,9 @@ function Pricing({ t, request, lang }) {
                 {t("Recommandé", "Recommended")}
               </span>
             )}
-            <h3>{name}</h3>
+            <h4>{name}</h4>
             <p>{desc}</p>
-            <div className="rate">{amount(window.DMG.packages[i].price)}</div>
+            <div className="rate">{amount(service.plans[i].price)}</div>
             <ul>
               {list.map((s) => (
                 <li key={s}>
@@ -396,10 +413,16 @@ function Pricing({ t, request, lang }) {
               onClick={() =>
                 request(
                   t(
-                    "Je souhaite un devis pour la formule « " +
+                    "Je souhaite un devis pour " +
+                      service.heading[0] +
+                      " – formule « " +
                       name +
                       " ». Mon projet : ",
-                    "Please quote the " + name + " package. My project: ",
+                    "Please quote " +
+                      service.heading[1] +
+                      " – " +
+                      name +
+                      ". My project: ",
                   ),
                 )
               }
@@ -410,12 +433,7 @@ function Pricing({ t, request, lang }) {
           </div>
         ))}
       </div>
-      <p className="extras">
-        {t(
-          "Sur devis séparé : variantes supplémentaires, phase d’utilisation et fin de vie, revue critique indépendante et préparation d’une déclaration environnementale (EPD). Les frais de vérification et d’enregistrement EPD sont exclus.",
-          "Separate quotes are available for extra variants, use and end-of-life modelling, independent critical review and Environmental Product Declaration (EPD) preparation. EPD verification and registration fees are excluded.",
-        )}
-      </p>
+      <p className="extras">{t(...service.note)}</p>
     </section>
   );
 }
