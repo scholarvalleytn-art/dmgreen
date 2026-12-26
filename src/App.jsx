@@ -1,3 +1,4 @@
+import {Showcase} from './Showcase'
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -85,7 +86,7 @@ export function App() {
     [id, choose] = useState(-1),
     [scope, describe] = useState(""),
     [docs, mark] = useState([]),
-    [sample, setSample] = useState(7.5),
+    [quote,setQuote] = useState(""),
     [ai, setAi] = useState(null),
     [consent, setConsent] = useState(false),
     [busy, setBusy] = useState(false),
@@ -94,6 +95,8 @@ export function App() {
     ["services", t("Nos services", "Our services")],
     ["method", t("Accompagnement", "Our approach")],
     ["case", t("Cas pratique", "Case study")],
+    ["projects",t("Projets","Projects")],
+    ["pricing",t("Tarifs","Pricing")],
     ["contact", "Contact"],
   ];
   const offer = services[id],
@@ -336,79 +339,7 @@ export function App() {
             ))}
           </div>
         </section>
-        <section id="case" className="split">
-          <div>
-            <strong>
-              {t("Cas pratique • Simulation", "Case study • Simulation")}
-            </strong>
-            <h2>
-              {t(
-                "Moins de matière ou d’électricité ?",
-                "Less material or less electricity?",
-              )}
-            </h2>
-            <p>
-              {t(
-                "Pour 100 m² de fenêtres à performance égale, quelle action évite le plus d’émissions ?",
-                "For 100 m² of equally performing windows, which action saves more emissions?",
-              )}
-            </p>
-          </div>
-          <div>
-            <label>
-              {t(
-                "Réduction de la masse d’aluminium",
-                "Aluminium mass reduction",
-              )}{" "}
-              <b>{sample.toLocaleString(lang)} %</b>
-              <input
-                type="range"
-                min="5"
-                max="10"
-                step=".5"
-                value={sample}
-                onChange={(e) => setSample(+e.target.value)}
-              />
-            </label>
-            <div className="bars" aria-hidden="true"><i style={{width:sample*10+'%'}}/><i/></div>
-            <h3>
-              {t("Aluminium", "Aluminium")} : {(sample * 12).toLocaleString(lang)} kg CO₂e
-              <br />
-              <span>{t("Électricité", "Electricity")} : 90 kg CO₂e</span>
-            </h3>
-            <p aria-live="polite">
-              {sample === 7.5
-                ? t(
-                    "À 7,5 %, les deux actions se valent. Demandez au fournisseur de confirmer la masse du profilé.",
-                    "At 7.5%, both actions save the same amount. Ask the supplier to confirm the profile weight.",
-                  )
-                : sample > 7.5
-                  ? t(
-                      "Le profilé allégé évite davantage d’émissions.",
-                      "The lighter profile saves more emissions.",
-                    )
-                  : t(
-                      "Réduire l’électricité de 15 % évite davantage d’émissions.",
-                      "Cutting electricity by 15% saves more emissions.",
-                    )}
-            </p>
-            <small>
-              {t(
-                "Exemple fictif sur deux postes. Aluminium 300 kg × 4 kg CO₂e/kg. Électricité 1 200 kWh × 0,5 kg CO₂e/kWh × 15 %.",
-                "Illustrative two-source calculation. Aluminium 300 kg × 4 kg CO₂e/kg. Electricity 1,200 kWh × 0.5 kg CO₂e/kWh × 15%.",
-              )}
-            </small>
-          </div>
-        </section>
-        <section className="split" id="expertise">
-          <div>
-            <h2>{t("Notre expertise", "Our expertise")}</h2>
-          </div>
-          <div>
-            <p>{t("Ingénierie environnementale et analyse du cycle de vie : modélisation avec openLCA, base ecoinvent, comptabilité carbone, analyses de sensibilité et d’incertitude.", "Environmental engineering and life cycle assessment: openLCA modelling, ecoinvent database, carbon accounting, sensitivity and uncertainty analysis.")}</p>
-            <p>{t("D&M Green est un projet en phase de prototype.", "D&M Green is a project at prototype stage.")}</p>
-          </div>
-        </section>
+        <Showcase t={t} lang={lang} request={message=>{setQuote(message);open("quote")}}/>
         <footer id="contact">
           <div>
             <h2>
@@ -433,8 +364,8 @@ export function App() {
             <X />
           </button>
         </div>
-        {modal==="chat"? <Chat t={t} open={open}/> : modal === "book" || modal==="message" ? (
-          <Contact t={t} meeting={modal==="book"} brief={brief} />
+        {modal==="chat"? <Chat t={t} open={open}/> : modal === "book" || modal==="message" || modal==="quote" ? (
+          <Contact t={t} meeting={modal==="book"} brief={modal==="quote"?quote:brief} />
         ) : (
           modal === "guide" && (
             <>
