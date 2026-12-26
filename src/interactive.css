@@ -245,3 +245,15 @@ dialog h2 {
     scroll-behavior: auto !important;
   }
 }
+
+.zone {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 0.7em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--mist);
+  margin-top: 6px;
+}

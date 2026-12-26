@@ -15,3 +15,13 @@ export function available(day, busy, now = Date.now()) {
     );
   });
 }
+
+// Keep slot IDs in Tunis time even when the visitor switches display zones.
+export function displayTime(day, time, zone) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(day + "T" + time + ":00+01:00"));
+}

@@ -73,3 +73,12 @@ test("server enforces hours and rejects duplicate slots while retaining messages
   assert.equal(rows.length, 3);
   assert.equal(rows[0][1], "'=1");
 });
+
+import { displayTime } from "./src/calendar.js";
+test("Paris changes with daylight saving, Tunis stays fixed", () => {
+  assert.equal(displayTime("2027-03-26", "09:00", "Europe/Paris"), "09:00");
+  assert.equal(displayTime("2027-03-29", "09:00", "Europe/Paris"), "10:00");
+  assert.equal(displayTime("2027-07-02", "17:30", "Europe/Paris"), "18:30");
+  assert.equal(displayTime("2027-07-02", "17:30", "Africa/Tunis"), "17:30");
+  assert.equal(displayTime("2027-11-01", "17:30", "Europe/Paris"), "17:30");
+});

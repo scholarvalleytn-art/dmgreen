@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { available, dayKey, times } from "./calendar";
+import { available, dayKey, times, displayTime } from "./calendar";
 const { formUrl, email } = window.DMG;
 
 export function Contact({ t, meeting, brief }) {
@@ -13,6 +13,10 @@ export function Contact({ t, meeting, brief }) {
   const [ready, setReady] = useState(!formUrl || !meeting);
   const [failed, fail] = useState(false);
   const locale = t("fr", "en");
+  const [zone, setZone] = useState("Europe/Paris");
+  const localTime = (v) => displayTime(day || today, v, zone);
+  const city = zone === "Europe/Paris" ? "Paris" : "Tunis";
+  const selected = time ? day + " " + localTime(time) + " (" + city + ")" : "";
   function choose(d) {
     pick(d);
     select("");
@@ -60,7 +64,7 @@ export function Contact({ t, meeting, brief }) {
         email +
         "?subject=D%26M%20Green&body=" +
         encodeURIComponent(
-          [data.name, data.email, slot, data.message].join("\n"),
+          [data.name, data.email, selected, data.message].join("\n"),
         );
       return;
     }
@@ -85,10 +89,7 @@ export function Contact({ t, meeting, brief }) {
     return (
       <h2 role="status">
         {meeting
-          ? t("Rendez-vous confirmé", "Meeting confirmed") +
-            " · " +
-            slot +
-            " (Tunis)"
+          ? t("Rendez-vous confirmé", "Meeting confirmed") + " · " + selected
           : t("Message reçu", "Message received")}
       </h2>
     );
@@ -111,9 +112,36 @@ export function Contact({ t, meeting, brief }) {
         <fieldset disabled={state === "sending"}>
           {meeting && (
             <>
-              <p>
-                {t("Lundi au vendredi", "Monday to Friday")} · 09:00 – 18:00 ·
-                Tunis
+              <label>
+                {t("Fuseau horaire", "Time zone")}
+                <select
+                  className="zone"
+                  value={zone}
+                  onChange={(e) => setZone(e.target.value)}
+                >
+                  <option value="Europe/Paris">
+                    {t(
+                      "Europe centrale · Paris (GMT+1 / GMT+2)",
+                      "Central Europe · Paris (GMT+1 / GMT+2)",
+                    )}
+                  </option>
+                  <option value="Africa/Tunis">
+                    {t("Tunisie · Tunis (GMT+1)", "Tunisia · Tunis (GMT+1)")}
+                  </option>
+                </select>
+              </label>
+              <p aria-live="polite">
+                {t("Lundi au vendredi", "Monday to Friday")} ·{" "}
+                {day || city === "Tunis"
+                  ? localTime("09:00") +
+                    " – " +
+                    localTime("18:00") +
+                    " · " +
+                    city
+                  : t(
+                      "Choisissez une date pour voir les horaires à Paris.",
+                      "Choose a date to see Paris hours.",
+                    )}
               </p>
               {failed ? (
                 <button
@@ -201,7 +229,7 @@ export function Contact({ t, meeting, brief }) {
                           disabled={!available(day, busy).includes(v)}
                           onClick={() => select(v)}
                         >
-                          {v}
+                          {localTime(v)}
                         </button>
                       ))}
                     </div>
@@ -268,7 +296,7 @@ export function Contact({ t, meeting, brief }) {
               : meeting
                 ? t("Réserver", "Book")
                 : t("Envoyer", "Send")}{" "}
-            {time && slot}
+            {selected}
           </button>
         </fieldset>
       </form>
