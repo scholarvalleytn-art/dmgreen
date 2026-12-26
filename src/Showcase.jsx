@@ -345,54 +345,44 @@ function Projects({ t }) {
   );
 }
 
-function Pricing({ t, request }) {
-  const packs = [
-    [
-      t("Un produit", "One product"),
-      t(
-        "Identifier les étapes les plus émettrices.",
-        "Find the main sources of emissions.",
-      ),
-      t("Bilan par étape", "Breakdown by stage"),
-      t("Actions prioritaires", "Priority actions"),
-    ],
-    [
-      t("Comparaison", "Comparison"),
-      t(
-        "Choisir entre deux solutions à usage égal.",
-        "Choose between two options for the same use.",
-      ),
-      t("Deux scénarios ACV", "Two LCA scenarios"),
-      t("Graphiques comparatifs", "Comparison charts"),
-      t("Recommandation argumentée", "Recommendation and rationale"),
-    ],
-    [
-      t("Gamme", "Product range"),
-      t(
-        "Prioriser les améliorations sur plusieurs références.",
-        "Prioritise changes across several products.",
-      ),
-      t("Modèle commun à la gamme", "Shared product model"),
-      t("Tableau par référence", "Results by product"),
-      t("Atelier de restitution", "Results workshop"),
-    ],
-  ];
+function Pricing({ t, request, lang }) {
+  const packs = window.DMG.packages.map(({ title, description, items }) => [
+    t(...title),
+    t(...description),
+    ...items.map((pair) => t(...pair)),
+  ]);
+  const amount = (price) =>
+    Number.isFinite(price) && price > 0 ? (
+      <>
+        <small>{t("À partir de", "From")}</small>
+        <b>
+          {price.toLocaleString(lang)} <span>TND</span>
+        </b>
+      </>
+    ) : (
+      <b>{t("Sur devis", "Custom quote")}</b>
+    );
   return (
     <section className="show" id="pricing">
       <strong>{t("Prestations ACV", "LCA services")}</strong>
       <h2>{t("Tarifs", "Pricing")}</h2>
       <p>
         {t(
-          "Le devis tient compte du périmètre, des données disponibles et du nombre de produits.",
-          "Quotes reflect the scope, available data and number of products.",
+          "Prix indicatifs hors taxes par étude. Nous confirmons le devis après un échange de 30 minutes sur vos produits et vos données.",
+          "Indicative prices per study, excluding tax. We confirm your quote after a 30-minute discussion about your products and data.",
         )}
       </p>
       <div className="packages">
         {packs.map(([name, desc, ...list], i) => (
           <div key={i}>
+            {i === 1 && (
+              <span className="pickLabel">
+                {t("Recommandé", "Recommended")}
+              </span>
+            )}
             <h3>{name}</h3>
             <p>{desc}</p>
-            <b>{window.DMG.prices?.[i] || t("Sur devis", "Custom quote")}</b>
+            <div className="rate">{amount(window.DMG.packages[i].price)}</div>
             <ul>
               {list.map((s) => (
                 <li key={s}>
@@ -420,6 +410,12 @@ function Pricing({ t, request }) {
           </div>
         ))}
       </div>
+      <p className="extras">
+        {t(
+          "Sur devis séparé : variantes supplémentaires, phase d’utilisation et fin de vie, revue critique indépendante et préparation d’une déclaration environnementale (EPD). Les frais de vérification et d’enregistrement EPD sont exclus.",
+          "Separate quotes are available for extra variants, use and end-of-life modelling, independent critical review and Environmental Product Declaration (EPD) preparation. EPD verification and registration fees are excluded.",
+        )}
+      </p>
     </section>
   );
 }

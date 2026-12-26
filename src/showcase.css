@@ -314,3 +314,70 @@
     transform: none;
   }
 }
+.packages > div {
+  position: relative;
+  padding: clamp(18px, 2vw, 34px);
+  gap: 0.7rem;
+}
+.packages > div:nth-child(2) {
+  background: #053b34;
+  color: #f6fff8;
+  --green: #bcf378;
+  --line: #467369;
+}
+.packages .pickLabel {
+  position: absolute;
+  top: -15px;
+  left: 1.6rem;
+  background: #b9ec72;
+  color: #073b32;
+  font-size: 0.83rem;
+  border-radius: 20px;
+  font-weight: 700;
+  padding: 0.28rem 0.85rem;
+}
+.packages .rate {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 5.4rem;
+}
+.packages .rate b {
+  font-size: clamp(30px, 3vw, 46px);
+  line-height: 1.15;
+}
+.packages .rate span {
+  font-size: 0.5em;
+  letter-spacing: 0.03em;
+}
+.packages li {
+  align-items: flex-start;
+  line-height: 1.35;
+  font-size: 0.96rem;
+  margin: 0.8rem 0;
+}
+.packages li svg {
+  margin-top: 0.18em;
+}
+.packages > div:nth-child(2) .primary {
+  background: #bcf378;
+  color: #073b32;
+}
+.packages > div:nth-child(2) .primary:hover {
+  background: white;
+}
+#pricing .extras {
+  font-size: 0.9em;
+  max-width: 100ch;
+  margin-top: 1.4rem;
+}
+@media (min-width: 901px) {
+  .packages > div > p {
+    min-height: 4.5em;
+  }
+}
+@media (max-width: 900px) {
+  .packages {
+    gap: 30px;
+  }
+}
