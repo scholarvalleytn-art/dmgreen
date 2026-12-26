@@ -1,0 +1,247 @@
+:root {
+  font-size: clamp(16px, 1.24vw, 18px);
+}
+header,
+dialog,
+.copy .primary,
+.actions .primary {
+  font-size: 1rem;
+}
+strong {
+  font-size: 0.86rem;
+}
+h1 {
+  font-size: clamp(42px, 5.9vw, 96px);
+  line-height: 0.98;
+  margin: 0.28em 0;
+}
+h2,
+#services h2,
+footer h2 {
+  font-size: clamp(32px, 3.45vw, 55px);
+}
+.copy p {
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.42;
+  max-width: 33em;
+}
+.service {
+  font-size: clamp(18px, 1.6vw, 25px);
+  min-height: 4.2em;
+  align-items: center;
+  padding: 0.85em 0;
+}
+.service svg,
+.primary,
+.tinted h3,
+.bars i {
+  transition: all 0.25s;
+}
+.primary:hover {
+  transform: translateY(-2px);
+}
+.tinted > div > div:hover h3 {
+  transform: translateX(6px);
+  color: var(--green);
+}
+.detail {
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 0 1em 1.6em 0;
+  animation: arrive 0.28s ease-out;
+}
+#services .detail p {
+  max-width: 100%;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+  gap: 20px;
+  list-style: none;
+}
+.flow li {
+  position: relative;
+  background: var(--mist);
+  padding: 1em 0.35em;
+  border-radius: 12px;
+  font-weight: 650;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  line-height: 1.15;
+}
+.flow svg {
+  position: absolute;
+  right: -19px;
+  color: var(--green);
+}
+.flow li:hover {
+  outline: 2px solid var(--lime);
+}
+.bars i {
+  display: block;
+  height: 12px;
+  background: var(--green);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.bars i + i {
+  width: 75%;
+  background: #84be24;
+  margin-bottom: 1em;
+}
+.pip {
+  position: fixed;
+  z-index: 11;
+  right: clamp(12px, 2vw, 36px);
+  bottom: 18px;
+  filter: drop-shadow(0 5px 7px #002f3038);
+  transition: transform 0.25s;
+}
+.pip svg {
+  animation: float 4s ease-in-out infinite;
+}
+.pip:hover,
+.pip:focus-visible {
+  transform: rotate(-8deg) scale(1.12);
+}
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+dialog.chat {
+  width: min(460px, 94vw);
+  padding: 0 24px 24px;
+  margin: auto 3vw 3vh;
+  animation: arrive 0.22s;
+}
+.welcome,
+.chatline,
+.month,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.welcome svg {
+  width: 54px;
+}
+.welcome h2 {
+  font-size: 1.55rem;
+}
+.history {
+  overflow: auto;
+  max-height: 32dvh;
+  line-height: 1.45;
+}
+.history .bubble {
+  margin-left: auto;
+  width: fit-content;
+  max-width: 85%;
+}
+.chips {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.chips button,
+.times button {
+  border-radius: 20px;
+  background: var(--mist);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 7px 12px;
+}
+.chatline {
+  margin: 16px 0;
+}
+.chatline input {
+  margin: 0;
+  min-width: 0;
+}
+.chatline button {
+  padding: 12px;
+}
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.month {
+  justify-content: space-between;
+  text-transform: capitalize;
+}
+.month button {
+  font-size: 24px;
+  padding: 0 10px;
+}
+.dates,
+.times {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  margin: 12px 0 20px;
+}
+.dates button {
+  padding: 9px 0;
+  border-radius: 10px;
+}
+.dates button:disabled,
+.times button:disabled {
+  opacity: 0.38;
+  text-decoration: line-through;
+}
+.times {
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+}
+dialog
+  :is(.dates, .times, .chips)
+  button:is([aria-pressed="true"], :hover:not(:disabled)) {
+  color: #032f30;
+  background: #a9e641;
+}
+dialog h2 {
+  font-size: 1.8rem;
+}
+@media (max-width: 760px) {
+  h1 {
+    font-size: clamp(39px, 10vw, 62px);
+  }
+  .copy p {
+    width: auto;
+  }
+  .pip svg {
+    width: 56px;
+  }
+  .flow {
+    gap: 16px;
+    font-size: 0.85rem;
+  }
+  .flow svg {
+    right: -15px;
+  }
+  .detail {
+    padding-right: 0;
+  }
+  footer {
+    padding-bottom: 90px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
