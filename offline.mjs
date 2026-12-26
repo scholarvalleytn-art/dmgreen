@@ -20,6 +20,9 @@ writeFileSync(
     css.replaceAll("../hero.webp", data("hero.webp")) +
     '</style><body><div id="root"></div><script>' +
     read("config.js") +
+    "\nwindow.DMG.localIndex=" +
+    read("pip-index.json") +
+    ";\n" +
     "\n" +
     js +
     "</script></body></html>",

@@ -1,4 +1,4 @@
-import { lookup, canSearch } from "./retrieval";
+import { lookup, canSearch, allowAutomaticSearch } from "./retrieval";
 import { createSearch } from "./semantic";
 import React, { useState, useRef, useEffect } from "react";
 import { advise, needs } from "./advisor";
@@ -105,7 +105,8 @@ export function Chat({ t, open, request }) {
   useEffect(() => {
     end.current.scrollTop = end.current.scrollHeight;
   }, [log]);
-  const [enhanced, enable] = useState(false);
+  const paused = useRef(false);
+  const results = useRef(new Map());
   const [progress, report] = useState(null);
   const [failed, fail] = useState(false);
   const search = useRef(null);
@@ -115,7 +116,7 @@ export function Chat({ t, open, request }) {
     turn.current++;
     search.current?.close();
     report(null);
-    enable(false);
+    paused.current = true;
   }
   useEffect(
     () => () => {
@@ -126,7 +127,7 @@ export function Chat({ t, open, request }) {
   );
   async function refine(entry) {
     const id = ++turn.current;
-    enable(true);
+
     fail(false);
     report(-1);
     try {
@@ -135,6 +136,7 @@ export function Chat({ t, open, request }) {
         if (turn.current === id) report(p);
       });
       if (turn.current !== id) return;
+      results.current.set(entry.q, match);
       set((prev) =>
         prev.map((row) =>
           row === entry ? { ...row, ...(match || {}), checked: true } : row,
@@ -143,7 +145,7 @@ export function Chat({ t, open, request }) {
     } catch {
       if (turn.current === id) {
         fail(true);
-        enable(false);
+        paused.current = true;
         search.current?.close();
       }
     } finally {
@@ -151,12 +153,25 @@ export function Chat({ t, open, request }) {
     }
   }
   function reply(q, choice) {
-    if (busy) stop();
+    if (busy) {
+      turn.current++;
+      search.current?.close();
+      report(null);
+    }
     fail(false);
     const answer = (!choice && lookup(q)) || advise(q, last, catalog, choice);
-    const entry = { q, ...answer, searchable: !choice && canSearch(q, answer) };
+    const entry = { q, ...answer };
+    const eligible = !choice && canSearch(q, answer);
+    const cached = eligible && results.current.has(q);
+    if (cached) Object.assign(entry, results.current.get(q), { checked: true });
     set((prev) => [...prev, entry]);
-    if (enhanced && entry.searchable) refine(entry);
+    if (
+      eligible &&
+      !cached &&
+      !paused.current &&
+      allowAutomaticSearch(navigator)
+    )
+      refine(entry);
   }
   const all = { q: t("Tous les tarifs", "All prices"), kind: "all" };
   const options =
@@ -192,25 +207,13 @@ export function Chat({ t, open, request }) {
         )}
       </small>
       <details className="miniInfo">
-        <summary>
-          {t("Recherche locale", "Local search")} · MiniLM {enhanced ? "✓" : ""}
-        </summary>
+        <summary>{t("Comment fonctionne Pip ?", "How does Pip work?")}</summary>
         <small>
           {t(
-            "Option gratuite pour les questions difficiles. Premier téléchargement ≈ 140 Mo depuis Hugging Face et jsDelivr. Wi-Fi conseillé. Recherche sur cet appareil, cache si disponible.",
-            "Optional free search for difficult questions. First download ≈ 140 MB from Hugging Face and jsDelivr. Wi-Fi recommended. Runs on this device and caches files where supported.",
+            "Pip utilise d’abord le guide local. Si nécessaire, il télécharge MiniLM (environ 140 Mo la première fois, depuis Hugging Face et jsDelivr). Vos questions sont analysées sur cet appareil. Vous pouvez annuler la recherche.",
+            "Pip checks the local guide first. If needed, it downloads MiniLM (about 140 MB initially, from Hugging Face and jsDelivr). Your questions are analysed on this device. You can cancel the search.",
           )}
         </small>
-        <button
-          className="link"
-          onClick={() =>
-            enhanced ? stop() : last?.searchable ? refine(last) : enable(true)
-          }
-        >
-          {enhanced
-            ? t("Désactiver", "Disable")
-            : t("Activer pour cette discussion", "Enable for this chat")}
-        </button>
       </details>
       <div className="history" ref={end} role="log">
         {log.map((entry, i) => (
@@ -231,9 +234,10 @@ export function Chat({ t, open, request }) {
         <div className="miniStatus" role="status">
           MiniLM ·{" "}
           {progress < 0
-            ? t("Chargement…", "Loading…")
+            ? t("Recherche locale…", "Searching locally…")
             : progress < 100
-              ? progress + "%"
+              ? progress +
+                t("% · ≈ 140 Mo au premier accès", "% · ≈ 140 MB first load")
               : t("Recherche…", "Searching…")}{" "}
           <button className="link" onClick={stop}>
             {t("Annuler", "Cancel")}
@@ -253,13 +257,6 @@ export function Chat({ t, open, request }) {
             "No confident match. Please clarify your goal.",
           )}
         </small>
-      ) : last?.searchable && !enhanced ? (
-        <button className="link tryMini" onClick={() => refine(last)}>
-          {t(
-            "Essayer MiniLM sur cet appareil · ≈ 140 Mo au premier chargement",
-            "Try MiniLM on this device · ≈ 140 MB first load",
-          )}
-        </button>
       ) : null}
       <div className="chips">
         {options.map((option) => (

@@ -1,3 +1,4 @@
+import {CarbonBadge} from './CarbonBadge'
 import {Showcase} from './Showcase'
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -65,15 +66,6 @@ export function App() {
       localStorage.setItem("dmg-theme", theme);
     } catch {}
   }, [theme]);
-  // Le script du badge cherche #wcb : on le charge après l'affichage de la page.
-  useEffect(() => {
-    if (document.getElementById("wcb-script")) return;
-    const script = document.createElement("script");
-    script.id = "wcb-script";
-    script.src = "https://unpkg.com/website-carbon-badges@1.1.3/b.min.js";
-    script.defer = true;
-    document.body.appendChild(script);
-  }, []);
   const t = (fr, en) => (lang === "fr" ? fr : en);
   const services = studies(t),
     [expanded, expand] = useState(-1),
@@ -349,7 +341,7 @@ export function App() {
             <a href={"mailto:" + email}>{email}</a>
           </div>
           {booking}
-          <div id="wcb" className={"carbonbadge" + (theme === "dark" ? " wcb-d" : "")} />
+          <CarbonBadge t={t} theme={theme}/>
         </footer>
       </main>
       <button className="pip" aria-label={t("Discuter avec Pip","Chat with Pip")} onClick={()=>open("chat")}><Pip/></button>
