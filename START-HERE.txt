@@ -1,0 +1,40 @@
+D&M GREEN  /  Prototype français et anglais
+
+1. Essayer le site sans installation
+Faites un clic droit sur le ZIP puis choisissez Extraire tout. Ouvrez le dossier DM-Green et double-cliquez sur OPEN-ME.html dans Edge ou Chrome. Cette copie autonome fonctionne hors ligne. Le site n’est pas publié.
+
+2. Montrer l’assistant en une minute
+Cliquez sur « Discuter avec notre assistant ». Essayez cette demande.
+« Notre client demande une EPD pour une bouteille en verre. »
+Cliquez sur Envoyer puis Continuer. Pour le périmètre, indiquez « Bouteille de 750 ml, programme à préciser ». Cochez les données de production et de transport. Préparez le brief. Les pièces manquantes deviennent une liste de questions pour les équipes. Téléchargez le texte ou proposez un rendez-vous. Basculez sur EN pour changer de langue. Les réponses saisies restent dans leur langue d’origine.
+Essayez aussi « bilan carbone » puis « comparer deux emballages » et observez comment les pièces demandées changent.
+
+Le prototype classe la demande par mots-clés et proximité avec des exemples bilingues (TF-IDF). Ensuite, les questions suivent un parcours guidé. Le client peut corriger la suggestion. Le texte libre peut être mal interprété. L’assistant ne lit pas les factures, ne calcule pas une ACV et ne délivre aucune certification. Les experts confirment le périmètre. Le cas des fenêtres utilise des données fictives.
+
+3. Changer l’adresse de réception
+Ouvrez VS Code. Choisissez Fichier > Ouvrir le dossier puis DM-Green. Ouvrez public/config.js. Remplacez seulement dorradhibi.pro@gmail.com par la nouvelle adresse entre guillemets. Enregistrez avec Ctrl+S puis suivez l’étape 4 pour actualiser les copies.
+Pour ajouter un calendrier plus tard, collez son lien public HTTPS entre les guillemets vides de bookingUrl. Ne mettez jamais de mot de passe ou de clé API dans ce fichier.
+La demande propose une heure de Tunis. Le visiteur doit envoyer le brouillon dans sa messagerie ou copier le texte. Vous confirmez ensuite par e-mail. Aucun créneau n’est bloqué automatiquement. Le brief est facultatif. Seule la langue est mémorisée localement si le navigateur le permet. Utilisez des exemples sans informations confidentielles.
+
+4. Modifier le code
+Installez Node.js 22.12+ ou 24 LTS depuis nodejs.org. Rouvrez VS Code, puis Terminal > Nouveau terminal. Sous Windows, choisissez Invite de commandes dans le menu du terminal. Vérifiez que le dossier contient package.json. Tapez chaque commande puis Entrée.
+
+npm ci
+npm run dev
+
+Ouvrez l’adresse locale indiquée par Vite. Modifiez src/App.jsx pour le contenu et les écrans, src/guide.js pour les exemples, orientations et justificatifs, src/styles.css pour le design. Enregistrez et vérifiez dans le navigateur. Ctrl+C arrête le serveur.
+Pour tester les orientations et produire la version à héberger, exécutez dans l’ordre
+
+npm test
+npm run build
+
+Vite peut signaler que config.js reste séparé. C’est voulu pour changer le contact sans modifier le code compilé.
+Pour recréer aussi OPEN-ME.html après la compilation, utilisez Python 3 sous Windows
+
+py preview.py
+
+Sur Mac ou Linux, utilisez python3 preview.py.
+
+5. Héberger sur votre propre domaine
+Dans le gestionnaire de fichiers de votre hébergeur, créez un répertoire vide, par exemple /demo/. Transférez uniquement le contenu de dist/client, avec index.html, config.js, les images et le dossier assets. Ouvrez votre domaine suivi de /demo/ en HTTPS. Testez le téléphone, la langue et le brouillon avant de communiquer le lien. Si votre site utilise Elementor, ajoutez un bouton pointant vers /demo/. Gardez le code React dans son dossier séparé.
+Pour changer seulement le contact sur le serveur, modifiez config.js dans /demo/ et reportez le changement dans public/config.js pour la prochaine compilation. Ne publiez pas les fichiers de travail, les tests ou node_modules.
