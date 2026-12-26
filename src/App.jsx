@@ -1,3 +1,4 @@
+import {Showcase} from './Showcase'
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -14,14 +15,9 @@ import {
 } from "@phosphor-icons/react";
 import { studies, classify } from "./guide";
 import { analyze } from "./ai";
-const { email, bookingUrl, aiUrl, formUrl } = window.DMG;
-const mail = (subject, body) =>
-  "mailto:" +
-  email +
-  "?subject=" +
-  encodeURIComponent(subject) +
-  "&body=" +
-  encodeURIComponent(body);
+import { Contact } from './Contact'
+import { Pip, Chat, Pipeline } from './Companion'
+const { email, aiUrl } = window.DMG;
 function save(text) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
@@ -46,176 +42,6 @@ function Language({ lang, setLang }) {
         </button>
       ))}
     </div>
-  );
-}
-function Appointment({ t, brief }) {
-  const [draft, setDraft] = useState("");
-  const [status, setStatus] = useState("");
-  async function submit() {
-    setStatus("busy");
-    try {
-      const r = await fetch(formUrl, {
-        method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ subject: "D&M Green", message: draft }),
-        signal: AbortSignal.timeout(15000),
-      });
-      setStatus(r.ok ? "sent" : "error");
-    } catch {
-      setStatus("error");
-    }
-  }
-  const day = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Africa/Tunis",
-  }).format(new Date());
-  const title = t("Échange de 30 minutes", "30-minute consultation");
-  return (
-    <>
-      <h2>{title}</h2>
-      <p>
-        {t(
-          "Proposez un créneau en heure de Tunis. Notre équipe le confirmera par e-mail.",
-          "Suggest a time in Tunis local time. Our team will confirm by email.",
-        )}
-      </p>
-      {bookingUrl && (
-        <a
-          className="primary"
-          href={bookingUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t("Voir le calendrier", "View calendar")} <ArrowUpRight />
-        </a>
-      )}
-      <form
-        hidden={!!draft}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          setDraft(
-            [
-              t(
-                "Bonjour, je souhaite un échange de 30 minutes.",
-                "Hello, I would like to arrange a 30-minute consultation.",
-              ),
-              f.get("date") + " • " + f.get("time") + " (Tunis)",
-              f.get("name"),
-              f.get("address"),
-              f.get("message"),
-              f.has("include") ? brief : "",
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
-          );
-        }}
-      >
-        <label>
-          {t("Nom et entreprise", "Name and company")}
-          <input name="name" required maxLength="90" autoComplete="name" />
-        </label>
-        <label>
-          E-mail
-          <input
-            name="address"
-            type="email"
-            required
-            autoComplete="email"
-            maxLength="120"
-          />
-        </label>
-        <div className="pair">
-          <label>
-            Date
-            <input
-              name="date"
-              type="date"
-              min={day}
-              required
-              onInput={(e) => e.target.setCustomValidity("")}
-            />
-          </label>
-          <label>
-            {t("Heure", "Time")}
-            <input
-              name="time"
-              type="time"
-              required
-              onInput={(e) => e.target.setCustomValidity("")}
-            />
-          </label>
-        </div>
-        <label>
-          {t("Votre besoin (facultatif)", "Your request (optional)")}
-          <textarea name="message" maxLength="350" rows="2" />
-        </label>
-        {brief && (
-          <label className="option">
-            <input name="include" type="checkbox" />
-            {t(
-              "Inclure mon brief dans le message",
-              "Include my brief in the email",
-            )}
-          </label>
-        )}
-        <button
-          className="primary"
-          onClick={(e) => {
-            const f = e.currentTarget.form;
-            f.elements
-              .namedItem("time")
-              .setCustomValidity(
-                Date.parse(
-                  f.elements.namedItem("date").value +
-                    "T" +
-                    f.elements.namedItem("time").value +
-                    ":00+01:00",
-                ) <= Date.now()
-                  ? t("Choisissez un créneau futur.", "Choose a future time.")
-                  : "",
-              );
-          }}
-        >
-          {t("Préparer ma demande", "Prepare my request")} <ArrowRight />
-        </button>
-      </form>
-      {draft && (
-        <>
-          <div className="note">{draft}</div>
-          {!formUrl && <p>
-            {t(
-              "Envoyez ce message via votre messagerie ou copiez-le à destination de",
-              "Send this through your email app or copy it into a message to",
-            )}{" "}
-            {email}.{" "}
-            {t(
-              "Le créneau reste à confirmer.",
-              "Time subject to confirmation.",
-            )}
-          </p>}
-          <p role="status">
-            {status === "sent" && t("Demande envoyée. Nous confirmerons le créneau par e-mail.", "Request sent. We will confirm the time by email.")}
-            {status === "error" && t("L’envoi a échoué. Utilisez votre messagerie.", "Sending failed. Please use your email app.")}
-          </p>
-          <div className="actions">
-            {formUrl && status !== "sent" && (
-              <button className="primary" disabled={status === "busy"} onClick={submit}>
-                {t("Envoyer ma demande", "Send my request")}
-              </button>
-            )}
-            <a className={formUrl ? "link" : "primary"} href={mail(title, draft)}>
-              {t("Ouvrir ma messagerie", "Open email app")} <ArrowUpRight />
-            </a>
-            <button className="link" onClick={() => {
-              setDraft("");
-              setStatus("");
-            }}>
-              {t("Modifier", "Edit")}
-            </button>
-          </div>
-        </>
-      )}
-    </>
   );
 }
 export function App() {
@@ -254,12 +80,13 @@ export function App() {
     [menu, toggle] = useState(false),
     [modal, open] = useState(""),
     dialog = useRef(null);
+  const hover = useRef(null);
   const [step, go] = useState(0),
     [request, setRequest] = useState(""),
     [id, choose] = useState(-1),
     [scope, describe] = useState(""),
     [docs, mark] = useState([]),
-    [sample, setSample] = useState(7.5),
+    [quote,setQuote] = useState(""),
     [ai, setAi] = useState(null),
     [consent, setConsent] = useState(false),
     [busy, setBusy] = useState(false),
@@ -268,6 +95,8 @@ export function App() {
     ["services", t("Nos services", "Our services")],
     ["method", t("Accompagnement", "Our approach")],
     ["case", t("Cas pratique", "Case study")],
+    ["projects",t("Projets","Projects")],
+    ["pricing",t("Tarifs","Pricing")],
     ["contact", "Contact"],
   ];
   const offer = services[id],
@@ -328,7 +157,7 @@ export function App() {
     </button>
   );
   const ask = (
-    <button className="secondary" onClick={() => open("guide")}>
+    <button className="secondary" onClick={() => open("chat")}>
       {t("Discuter avec notre assistant", "Chat with our assistant")}
     </button>
   );
@@ -428,7 +257,14 @@ export function App() {
           </div>
           <div>
             {services.map(([name, iso, detail], i) => (
-              <article key={i}>
+              <article key={i}
+                onPointerEnter={e=>{
+                  if(e.pointerType!=="mouse" || !matchMedia("(hover:hover)").matches) return
+                  clearTimeout(hover.current)
+                  hover.current=setTimeout(()=>expand(i),350)
+                }}
+                onPointerLeave={()=>clearTimeout(hover.current)}
+                onPointerDown={()=>clearTimeout(hover.current)}>
                 <button
                   className="service"
                   aria-expanded={expanded === i}
@@ -443,7 +279,7 @@ export function App() {
                 </button>
                 {expanded === i && (
                   <div className="detail">
-                    <p>{detail}</p>
+                    <p>{detail}</p><Pipeline t={t} i={i}/>
                     <button
                       className="link"
                       onClick={() => {
@@ -503,90 +339,21 @@ export function App() {
             ))}
           </div>
         </section>
-        <section id="case" className="split">
-          <div>
-            <strong>
-              {t("Cas pratique • Simulation", "Case study • Simulation")}
-            </strong>
-            <h2>
-              {t(
-                "Moins de matière ou d’électricité ?",
-                "Less material or less electricity?",
-              )}
-            </h2>
-            <p>
-              {t(
-                "Pour 100 m² de fenêtres à performance égale, quelle action évite le plus d’émissions ?",
-                "For 100 m² of equally performing windows, which action saves more emissions?",
-              )}
-            </p>
-          </div>
-          <div>
-            <label>
-              {t(
-                "Réduction de la masse d’aluminium",
-                "Aluminium mass reduction",
-              )}{" "}
-              <b>{sample.toLocaleString(lang)} %</b>
-              <input
-                type="range"
-                min="5"
-                max="10"
-                step=".5"
-                value={sample}
-                onChange={(e) => setSample(+e.target.value)}
-              />
-            </label>
-            <h3>
-              {t("Aluminium", "Aluminium")} : {(sample * 12).toLocaleString(lang)} kg CO₂e
-              <br />
-              <span>{t("Électricité", "Electricity")} : 90 kg CO₂e</span>
-            </h3>
-            <p aria-live="polite">
-              {sample === 7.5
-                ? t(
-                    "À 7,5 %, les deux actions se valent. Demandez au fournisseur de confirmer la masse du profilé.",
-                    "At 7.5%, both actions save the same amount. Ask the supplier to confirm the profile weight.",
-                  )
-                : sample > 7.5
-                  ? t(
-                      "Le profilé allégé évite davantage d’émissions.",
-                      "The lighter profile saves more emissions.",
-                    )
-                  : t(
-                      "Réduire l’électricité de 15 % évite davantage d’émissions.",
-                      "Cutting electricity by 15% saves more emissions.",
-                    )}
-            </p>
-            <small>
-              {t(
-                "Exemple fictif sur deux postes. Aluminium 300 kg × 4 kg CO₂e/kg. Électricité 1 200 kWh × 0,5 kg CO₂e/kWh × 15 %.",
-                "Illustrative two-source calculation. Aluminium 300 kg × 4 kg CO₂e/kg. Electricity 1,200 kWh × 0.5 kg CO₂e/kWh × 15%.",
-              )}
-            </small>
-          </div>
-        </section>
-        <section className="split" id="expertise">
-          <div>
-            <h2>{t("Notre expertise", "Our expertise")}</h2>
-          </div>
-          <div>
-            <p>{t("Ingénierie environnementale et analyse du cycle de vie : modélisation avec openLCA, base ecoinvent, comptabilité carbone, analyses de sensibilité et d’incertitude.", "Environmental engineering and life cycle assessment: openLCA modelling, ecoinvent database, carbon accounting, sensitivity and uncertainty analysis.")}</p>
-            <p>{t("D&M Green est un projet en phase de prototype.", "D&M Green is a project at prototype stage.")}</p>
-          </div>
-        </section>
+        <Showcase t={t} lang={lang} request={message=>{setQuote(message);open("quote")}}/>
         <footer id="contact">
           <div>
             <h2>
               {t("Parlons de votre projet", "Let’s discuss your project")}
             </h2>
+            <button className="link" onClick={()=>open("message")}>{t("Envoyer un message","Send a message")}</button><br/>
             <a href={"mailto:" + email}>{email}</a>
           </div>
           {booking}
           <div id="wcb" className={"carbonbadge" + (theme === "dark" ? " wcb-d" : "")} />
         </footer>
       </main>
-      <dialog
+      <button className="pip" aria-label={t("Discuter avec Pip","Chat with Pip")} onClick={()=>open("chat")}><Pip/></button>
+      <dialog className={modal}
         ref={dialog}
         onCancel={() => open("")}
         aria-label={t("Accompagnement", "Support")}
@@ -597,8 +364,8 @@ export function App() {
             <X />
           </button>
         </div>
-        {modal === "book" ? (
-          <Appointment t={t} brief={brief} />
+        {modal==="chat"? <Chat t={t} open={open} request={message=>{setQuote(message);open("quote")}}/> : modal === "book" || modal==="message" || modal==="quote" ? (
+          <Contact t={t} meeting={modal==="book"} brief={modal==="quote"?quote:brief} />
         ) : (
           modal === "guide" && (
             <>
