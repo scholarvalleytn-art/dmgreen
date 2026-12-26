@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { clean, classify, studies } from "./guide";
+import { advise, needs } from "./advisor";
+import { PipAdvice } from "./PipAdvice";
 import { ArrowRight, PaperPlaneRight } from "@phosphor-icons/react";
 
 export function journeys(t) {
@@ -93,49 +94,39 @@ export function Pip() {
     </svg>
   );
 }
-export function Chat({ t, open }) {
+export function Chat({ t, open, request }) {
   const [log, set] = useState([]);
-  const [topic, remember] = useState(-1);
+  const catalog = window.DMG.services;
+  const last = log.at(-1);
+  const topic = last?.service ?? -1;
   const end = useRef(null);
   useEffect(() => {
     end.current.scrollTop = end.current.scrollHeight;
   }, [log]);
-  function reply(q) {
-    const x = clean(q);
-    const docs = /documents|donnees|data|records|pieces/.test(x);
-    const id = classify(q);
-    const i = id < 0 && (docs || /example|exemple/.test(x)) ? topic : id;
-    const service = studies(t)[i];
-    let answer;
-    if (
-      /prix|cout|devis|tarif|budget|cost|price|delai|duration|how long/.test(x)
-    )
-      answer = t(
-        "Le devis et le délai dépendent du nombre de produits ou de sites et des données disponibles. Indiquez ces éléments et votre échéance à nos experts.",
-        "Pricing and timing depend on product or site count and available data. Share those details and your deadline with our experts.",
-      );
-    else if (/rdv|rendez vous|horaire|meeting|book|appointment/.test(x))
-      answer = t(
-        "Choisissez 30 minutes du lundi au vendredi, entre 9 h et 18 h, heure de Tunis.",
-        "Choose a 30-minute consultation on weekdays between 9 am and 6 pm Tunis time.",
-      );
-    else if (service) {
-      remember(i);
-      answer =
-        service[0] +
-        " — " +
-        (docs
-          ? service[3].join(" • ")
-          : /example|exemple/.test(x)
-            ? journeys(t)[i][3]
-            : service[2]);
-    } else
-      answer = t(
-        "Je peux expliquer nos quatre études. Cherchez-vous à comparer des produits (ACV), à mesurer les émissions d’une entreprise ou d’un produit, ou à préparer une EPD ? Pour une autre question, écrivez à nos experts.",
-        "I can explain our four studies. Are you comparing products (LCA), measuring company or product emissions, or preparing an EPD? Our experts can help with other questions.",
-      );
-    set([...log, { q, answer }]);
+  function reply(q, choice) {
+    set((prev) => [...prev, { q, ...advise(q, prev.at(-1), catalog, choice) }]);
   }
+  const all = { q: t("Tous les tarifs", "All prices"), kind: "all" };
+  const options =
+    topic < 0
+      ? [...catalog.map((s, i) => ({ q: t(...s.label), service: i })), all]
+      : [
+          ...(last.plan < 0
+            ? needs[topic].map((pair, i) => ({
+                q: t(...pair),
+                service: topic,
+                plan: i,
+              }))
+            : [
+                {
+                  q: t("Comparer les formules", "Compare packages"),
+                  service: topic,
+                },
+              ]),
+          { q: t("Documents", "Records"), kind: "docs" },
+          { q: t("Exemple", "Example"), kind: "example" },
+          all,
+        ];
   return (
     <>
       <div className="welcome">
@@ -144,30 +135,29 @@ export function Chat({ t, open }) {
       </div>
       <small>
         {t(
-          "Guide local · Posez une question sur nos études.",
-          "Local guide · Ask about our services.",
+          "Décrivez votre projet pour trouver une formule et son prix.",
+          "Describe your project to find a package and its price.",
         )}
       </small>
       <div className="history" ref={end} role="log">
-        {log.map(({ q, answer }, i) => (
+        {log.map((entry, i) => (
           <div key={i}>
-            <p className="bubble">{q}</p>
-            <p>{answer}</p>
+            <p className="bubble">{entry.q}</p>
+            <PipAdvice
+              entry={entry}
+              t={t}
+              catalog={catalog}
+              request={request}
+              reply={reply}
+              examples={journeys(t)}
+            />
           </div>
         ))}
       </div>
       <div className="chips">
-        {(topic < 0
-          ? ["ACV", "Bilan carbone", "EPD", "PCF"].map((v, i) =>
-              t(v, ["LCA", "Company emissions", "EPD", "PCF"][i]),
-            )
-          : [
-              t("Un exemple ?", "Example?"),
-              t("Quels documents ?", "What records?"),
-            ]
-        ).map((q) => (
-          <button key={q} onClick={() => reply(q)}>
-            {q}
+        {options.map((option) => (
+          <button key={option.q} onClick={() => reply(option.q, option)}>
+            {option.q}
           </button>
         ))}
       </div>

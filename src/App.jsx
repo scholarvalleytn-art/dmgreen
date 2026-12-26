@@ -364,7 +364,7 @@ export function App() {
             <X />
           </button>
         </div>
-        {modal==="chat"? <Chat t={t} open={open}/> : modal === "book" || modal==="message" || modal==="quote" ? (
+        {modal==="chat"? <Chat t={t} open={open} request={message=>{setQuote(message);open("quote")}}/> : modal === "book" || modal==="message" || modal==="quote" ? (
           <Contact t={t} meeting={modal==="book"} brief={modal==="quote"?quote:brief} />
         ) : (
           modal === "guide" && (
