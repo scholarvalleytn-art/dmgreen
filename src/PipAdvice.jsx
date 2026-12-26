@@ -1,3 +1,4 @@
+import { knowledge } from "./knowledge";
 import React from "react";
 import { guideIndex, prompts } from "./advisor";
 import { studies } from "./guide";
@@ -32,6 +33,34 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
       {t("Demander un devis", "Request a quote")}
     </button>
   );
+  if (kind === "knowledge") {
+    const topic = knowledge[entry.id];
+    return (
+      <div className="pipResult">
+        <small>
+          {entry.semantic
+            ? t(
+                "Suggestion MiniLM · à confirmer",
+                "MiniLM suggestion · please confirm",
+              )
+            : t("Guide pratique", "Practical guide")}
+        </small>
+        <p>{t(...topic.answer)}</p>
+        <button
+          className="link"
+          onClick={() =>
+            reply(name || title, { service: s, ...(pack ? { plan: p } : {}) })
+          }
+        >
+          {pack
+            ? name + " · " + price(pack)
+            : t("Voir les formules", "Explore packages") +
+              " · " +
+              t(...service.label)}
+        </button>
+      </div>
+    );
+  }
   if (kind === "book")
     return (
       <p>

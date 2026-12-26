@@ -1,3 +1,5 @@
+import { lookup, canSearch } from "./retrieval";
+import { createSearch } from "./semantic";
 import React, { useState, useRef, useEffect } from "react";
 import { advise, needs } from "./advisor";
 import { PipAdvice } from "./PipAdvice";
@@ -103,8 +105,58 @@ export function Chat({ t, open, request }) {
   useEffect(() => {
     end.current.scrollTop = end.current.scrollHeight;
   }, [log]);
+  const [enhanced, enable] = useState(false);
+  const [progress, report] = useState(null);
+  const [failed, fail] = useState(false);
+  const search = useRef(null);
+  const turn = useRef(0);
+  const busy = progress !== null;
+  function stop() {
+    turn.current++;
+    search.current?.close();
+    report(null);
+    enable(false);
+  }
+  useEffect(
+    () => () => {
+      turn.current++;
+      search.current?.close();
+    },
+    [],
+  );
+  async function refine(entry) {
+    const id = ++turn.current;
+    enable(true);
+    fail(false);
+    report(-1);
+    try {
+      search.current ??= createSearch();
+      const match = await search.current.find(entry.q, (p) => {
+        if (turn.current === id) report(p);
+      });
+      if (turn.current !== id) return;
+      set((prev) =>
+        prev.map((row) =>
+          row === entry ? { ...row, ...(match || {}), checked: true } : row,
+        ),
+      );
+    } catch {
+      if (turn.current === id) {
+        fail(true);
+        enable(false);
+        search.current?.close();
+      }
+    } finally {
+      if (turn.current === id) report(null);
+    }
+  }
   function reply(q, choice) {
-    set((prev) => [...prev, { q, ...advise(q, prev.at(-1), catalog, choice) }]);
+    if (busy) stop();
+    fail(false);
+    const answer = (!choice && lookup(q)) || advise(q, last, catalog, choice);
+    const entry = { q, ...answer, searchable: !choice && canSearch(q, answer) };
+    set((prev) => [...prev, entry]);
+    if (enhanced && entry.searchable) refine(entry);
   }
   const all = { q: t("Tous les tarifs", "All prices"), kind: "all" };
   const options =
@@ -139,6 +191,27 @@ export function Chat({ t, open, request }) {
           "Describe your project to find a package and its price.",
         )}
       </small>
+      <details className="miniInfo">
+        <summary>
+          {t("Recherche locale", "Local search")} · MiniLM {enhanced ? "✓" : ""}
+        </summary>
+        <small>
+          {t(
+            "Option gratuite pour les questions difficiles. Premier téléchargement ≈ 140 Mo depuis Hugging Face et jsDelivr. Wi-Fi conseillé. Recherche sur cet appareil, cache si disponible.",
+            "Optional free search for difficult questions. First download ≈ 140 MB from Hugging Face and jsDelivr. Wi-Fi recommended. Runs on this device and caches files where supported.",
+          )}
+        </small>
+        <button
+          className="link"
+          onClick={() =>
+            enhanced ? stop() : last?.searchable ? refine(last) : enable(true)
+          }
+        >
+          {enhanced
+            ? t("Désactiver", "Disable")
+            : t("Activer pour cette discussion", "Enable for this chat")}
+        </button>
+      </details>
       <div className="history" ref={end} role="log">
         {log.map((entry, i) => (
           <div key={i}>
@@ -154,6 +227,40 @@ export function Chat({ t, open, request }) {
           </div>
         ))}
       </div>
+      {busy ? (
+        <div className="miniStatus" role="status">
+          MiniLM ·{" "}
+          {progress < 0
+            ? t("Chargement…", "Loading…")
+            : progress < 100
+              ? progress + "%"
+              : t("Recherche…", "Searching…")}{" "}
+          <button className="link" onClick={stop}>
+            {t("Annuler", "Cancel")}
+          </button>
+        </div>
+      ) : failed ? (
+        <small role="status">
+          {t(
+            "MiniLM indisponible. Le guide reste disponible.",
+            "MiniLM unavailable. The standard guide still works.",
+          )}
+        </small>
+      ) : last?.checked && !last.semantic ? (
+        <small role="status">
+          {t(
+            "Aucune correspondance fiable. Précisez votre objectif.",
+            "No confident match. Please clarify your goal.",
+          )}
+        </small>
+      ) : last?.searchable && !enhanced ? (
+        <button className="link tryMini" onClick={() => refine(last)}>
+          {t(
+            "Essayer MiniLM sur cet appareil · ≈ 140 Mo au premier chargement",
+            "Try MiniLM on this device · ≈ 140 MB first load",
+          )}
+        </button>
+      ) : null}
       <div className="chips">
         {options.map((option) => (
           <button key={option.q} onClick={() => reply(option.q, option)}>
