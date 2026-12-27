@@ -1,4 +1,5 @@
 import {CarbonBadge} from './CarbonBadge'
+import {Projects} from './Projects'
 import {Showcase} from './Showcase'
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -70,9 +71,15 @@ export function App() {
   const services = studies(t),
     [expanded, expand] = useState(-1),
     [menu, toggle] = useState(false),
-    [modal, open] = useState(""),
+    [modal, setModal] = useState(""),
+    [meetingNote,setMeetingNote]=useState(""),
     dialog = useRef(null);
+  function open(view){setMeetingNote("");setModal(view)}
+  function bookSimulation(note){setMeetingNote(note);setModal("book")}
   const hover = useRef(null);
+const [simulation,setSimulation]=useState({weight:25,volume:1000,choices:[0,0,0]})
+const [guided,guideSim]=useState(false)
+function openPip(){const box=document.getElementById('case').getBoundingClientRect();guideSim(box.top<innerHeight*.65&&box.bottom>innerHeight*.35);open("chat")}
   const [step, go] = useState(0),
     [request, setRequest] = useState(""),
     [id, choose] = useState(-1),
@@ -84,11 +91,12 @@ export function App() {
     [busy, setBusy] = useState(false),
     turn = useRef(0);
   const nav = [
+["projects",t("Projets","Projects")],
     ["services", t("Nos services", "Our services")],
     ["method", t("Accompagnement", "Our approach")],
-    ["case", t("Cas pratique", "Case study")],
-    ["projects",t("Projets","Projects")],
-    ["pricing",t("Tarifs","Pricing")],
+    ["case", t("Simulateur", "Simulator")],
+
+
     ["contact", "Contact"],
   ];
   const offer = services[id],
@@ -149,7 +157,7 @@ export function App() {
     </button>
   );
   const ask = (
-    <button className="secondary" onClick={() => open("chat")}>
+    <button className="secondary" onClick={()=>{guideSim(false);open("chat")}}>
       {t("Discuter avec notre assistant", "Chat with our assistant")}
     </button>
   );
@@ -223,23 +231,23 @@ export function App() {
               )}
             </strong>
             <h1>
-              {t("Quelle étude", "Which study")}
+              {t("Mesurer pour", "Measure.")}
               <br />
-              {t("vous faut-il ?", "do you need?")}
+              {t("mieux choisir.", "Choose better.")}
             </h1>
             <p>
               {t(
-                "En 30 minutes, nos experts vous aident à préciser votre besoin, les données à réunir et les étapes de votre étude.",
-                "In 30 minutes, our experts help you define your needs, the data to gather and the steps in your assessment.",
+                "Du compost aux biocarburants, découvrez comment une analyse du cycle de vie peut guider vos choix de matières, de procédés et de fournisseurs.",
+                "From compost to biofuels, see how a life cycle assessment can guide your choice of materials, processes and suppliers.",
               )}
             </p>
-            {booking}
+            <a className="primary" href="#projects">{t("Explorer les projets","Explore the projects")} <ArrowUpRight/></a>
             {ask}
           </div>
         </section>
-        <section id="services" className="split">
+        <Projects t={t} request={message=>{setQuote(message);open("quote")}}/><section id="services" className="split">
           <div>
-            <h2>{nav[0][1]}</h2>
+            <h2>{nav[1][1]}</h2>
             <p>
               {t(
                 "Nos experts ACV vous accompagnent du cadrage à la restitution des résultats.",
@@ -331,7 +339,7 @@ export function App() {
             ))}
           </div>
         </section>
-        <Showcase t={t} lang={lang} request={message=>{setQuote(message);open("quote")}}/>
+        <Showcase book={bookSimulation} simulation={simulation} update={setSimulation} ask={()=>{guideSim(true);open("chat")}} t={t} lang={lang} request={message=>{setQuote(message);open("quote")}}/>
         <footer id="contact">
           <div>
             <h2>
@@ -344,7 +352,7 @@ export function App() {
           <CarbonBadge t={t} theme={theme}/>
         </footer>
       </main>
-      <button className="pip" aria-label={t("Discuter avec Pip","Chat with Pip")} onClick={()=>open("chat")}><Pip/></button>
+      <button className="pip" aria-label={t("Discuter avec Pip","Chat with Pip")} onClick={openPip}><Pip/></button>
       <dialog className={modal}
         ref={dialog}
         onCancel={() => open("")}
@@ -356,8 +364,8 @@ export function App() {
             <X />
           </button>
         </div>
-        {modal==="chat"? <Chat t={t} open={open} request={message=>{setQuote(message);open("quote")}}/> : modal === "book" || modal==="message" || modal==="quote" ? (
-          <Contact t={t} meeting={modal==="book"} brief={modal==="quote"?quote:brief} />
+        {modal==="chat"? <Chat book={bookSimulation} simulation={guided?simulation:null} t={t} open={open} request={message=>{setQuote(message);open("quote")}}/> : modal === "book" || modal==="message" || modal==="quote" ? (
+          <Contact t={t} meeting={modal==="book"} fromPip={!!meetingNote} brief={modal==="quote"?quote:meetingNote||brief} />
         ) : (
           modal === "guide" && (
             <>

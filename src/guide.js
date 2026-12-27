@@ -136,8 +136,8 @@ export function studies(t) {
       ),
       "ISO 14025",
       t(
-        "Pour documenter les impacts d’un produit selon les règles de sa catégorie. Nos experts préparent le dossier et accompagnent la vérification indépendante et la publication.",
-        "Document product impacts under the applicable category rules. Our experts prepare the file and support independent verification and publication.",
+        "Nous rédigeons votre EPD à partir des résultats de l’ACV de votre produit, selon les règles de sa catégorie. Nous vous guidons ensuite dans les démarches de publication auprès du programme choisi.",
+        "We use your product’s LCA results to write an EPD following the applicable product category rules. We then guide you through the steps to publish it with your chosen programme.",
       ),
       [
         t(

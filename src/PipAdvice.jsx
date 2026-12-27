@@ -7,27 +7,29 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
   const { kind, service: s, plan: p } = entry;
   const service = catalog[s];
   const pack = service?.plans[p];
-  const lang = t("fr", "en");
-  const price = (plan) =>
-    Number.isFinite(plan.price) && plan.price > 0
-      ? t("Dès ", "From ") +
-        plan.price.toLocaleString(lang) +
-        " TND " +
-        t("HT", "excl. tax")
-      : t("Sur devis", "Custom quote");
   const title = service && t(...service.heading);
   const name = pack && t(...pack.title);
   const guide = guideIndex[s];
   const quote = () =>
-    request(
-      t(
-        "Je souhaite un devis pour " +
-          title +
-          (name ? " – " + name : "") +
-          ". Mon projet : ",
-        "Please quote " + title + (name ? " – " + name : "") + ". My project: ",
-      ),
-    );
+    !title
+      ? request(
+          t(
+            "Je souhaite un devis confidentiel pour mon projet. ",
+            "I would like a private quote for my project. ",
+          ),
+        )
+      : request(
+          t(
+            "Je souhaite un devis pour " +
+              title +
+              (name ? " – " + name : "") +
+              ". Mon projet : ",
+            "Please quote " +
+              title +
+              (name ? " – " + name : "") +
+              ". My project: ",
+          ),
+        );
   const ask = (
     <button className="link" onClick={quote}>
       {t("Demander un devis", "Request a quote")}
@@ -53,7 +55,7 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
           }
         >
           {pack
-            ? name + " · " + price(pack)
+            ? name
             : t("Voir les formules", "Explore packages") +
               " · " +
               t(...service.label)}
@@ -79,36 +81,83 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
         )}
       </p>
     );
-  if (kind === "all")
+  if (kind === "private")
     return (
       <>
         <p>
           {t(
-            "Prix de départ par étude, hors taxes. Choisissez un service pour comparer ses formules.",
-            "Starting prices per study before tax. Pick a service to compare its packages.",
+            "Nous vous envoyons une proposition en privé après avoir précisé le produit, les sites et les données disponibles. Indiquez votre objectif et votre échéance dans le message.",
+            "We’ll send a private proposal once we understand your products, sites and available data. Include your goal and deadline in the message.",
           )}
         </p>
-        {catalog.map((item, i) => (
-          <button
-            className="pipRate"
-            key={i}
-            onClick={() => reply(t(...item.label), { service: i })}
-          >
-            <b>{t(...item.label)}</b>
-            <span>
-              {item.plans
-                .map((plan) =>
-                  plan.price > 0
-                    ? plan.price.toLocaleString(lang)
-                    : t("sur devis", "quote"),
-                )
-                .join(" · ")}{" "}
-              TND
-            </span>
-          </button>
-        ))}
+        {ask}
       </>
     );
+  if (kind === "all")
+    return (
+      <p>
+        {t(
+          "Choisissez un service ou décrivez ce que votre acheteur vous demande. Je vous aiderai à préparer votre premier échange.",
+          "Pick a service or tell me what your buyer asked for. I’ll help you prepare for your first call.",
+        )}
+      </p>
+    );
+  if (kind === "coproduct")
+    return (
+      <>
+        <p>
+          {t(
+            "Si la glycérine et le biodiesel sortent du même procédé, ce sont des coproduits. Peut-on mesurer les consommations de chaque étape séparément ? Sinon, on étudiera les fonctions supplémentaires ou une règle de répartition justifiée.",
+            "If glycerine and biodiesel come from the same process, they are co-products. Can you meter each step separately? Otherwise we can consider the additional functions or a justified allocation rule.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Pour commencer, quels volumes obtenez-vous par lot et à quoi sert la glycérine ?",
+            "How much of each do you get per batch, and what is the glycerine used for?",
+          )}
+        </p>
+      </>
+    );
+  if (kind === "variants")
+    return (
+      <>
+        <p>
+          {t(
+            "Pour chaque référence, rassemblez les masses par matière, les volumes fabriqués et les consommations par lot. Si le procédé change, séparez les lignes de production. Quels chiffres avez-vous déjà ?",
+            "For each variant, collect material weights, output volumes and energy per batch. Separate production lines if the process changes. What figures do you have so far?",
+          )}
+        </p>
+        {ask}
+      </>
+    );
+  if (kind === "range" || kind === "priority")
+    return (
+      <>
+        <b>
+          {title} · {t("Gamme de produits", "Product range")}
+        </b>
+        <p>
+          {kind === "range" &&
+            t(
+              "Vous avez " + entry.count + " références. ",
+              "You have " + entry.count + " products. ",
+            )}
+          {t(
+            "Commencez par la référence la plus vendue et celle dont la matière ou le procédé diffère le plus. Pour les comparer, vérifiez qu’elles rendent le même service. Les autres peuvent être regroupées si leurs données sont proches.",
+            "Start with your best seller and the product with the most distinct material or process. Check that they deliver the same service before comparing them. Group other variants only if their data are similar.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Qu’est-ce qui change entre vos produits — la matière, le poids ou la fabrication ?",
+            "What varies across your products — material, weight or production method?",
+          )}
+        </p>
+        {ask}
+      </>
+    );
+
   if (!service || kind === "clarify")
     return (
       <p>
@@ -150,7 +199,7 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
           {t("Ma recommandation", "My recommendation")} · {title}
         </small>
         <h3>{name}</h3>
-        <b>{price(pack)}</b>
+
         <p>{t(...pack.description)}</p>
         <details open={kind === "details"}>
           <summary>{t("Prestations incluses", "What’s included")}</summary>
@@ -174,7 +223,6 @@ export function PipAdvice({ entry, t, catalog, examples, request, reply }) {
           onClick={() => reply(t(...plan.title), { service: s, plan: i })}
         >
           <b>{t(...plan.title)}</b>
-          <span>{price(plan)}</span>
         </button>
       ))}
       <p>{t(...prompts[s])}</p>

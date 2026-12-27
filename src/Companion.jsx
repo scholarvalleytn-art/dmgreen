@@ -1,7 +1,7 @@
-import { lookup, canSearch, allowAutomaticSearch } from "./retrieval";
-import { createSearch } from "./semantic";
+import { coach, coachIntent } from "./coach.js";
+import { suggest } from "./publicPip.js";
 import React, { useState, useRef, useEffect } from "react";
-import { advise, needs } from "./advisor";
+import { needs } from "./advisor";
 import { PipAdvice } from "./PipAdvice";
 import { ArrowRight, PaperPlaneRight } from "@phosphor-icons/react";
 
@@ -26,12 +26,12 @@ export function journeys(t) {
       ),
     ],
     [
-      t("Règles produit", "Product rules"),
-      t("Calcul ACV", "LCA results"),
-      t("Vérification", "Verification"),
+      t("Étude ACV", "LCA study"),
+      t("Rédaction de l’EPD", "EPD drafting"),
+      t("Guide de publication", "Publication guide"),
       t(
-        "Un appel d’offres exige une déclaration pour votre isolant ? Nous vérifions les règles du programme, préparons les tableaux et réunissons les preuves pour le vérificateur indépendant avant publication.",
-        "Does a tender require a declaration for your insulation? We check the programme rules, prepare the tables and organise evidence for independent verification before publication.",
+        "Un appel d’offres exige une EPD pour votre isolant ? Nous reprenons les résultats de son ACV, préparons la déclaration et ses tableaux d’impact, puis vous expliquons où et comment déposer le dossier.",
+        "Does a tender require an EPD for your insulation? We turn the LCA results into a declaration with impact tables and show you where and how to submit it.",
       ),
     ],
     [
@@ -96,7 +96,17 @@ export function Pip() {
     </svg>
   );
 }
-export function Chat({ t, open, request }) {
+export function Chat({ book, t, open, request, simulation }) {
+  const g = simulation ? coach(simulation, t) : null;
+  const question = t(
+    "Quel est votre objectif réel ?",
+    "What do you want to do in real life?",
+  );
+  const goalButtons = g?.goals.map(([id, q]) => (
+    <button key={id} onClick={() => reply(q, { intent: id })}>
+      {q}
+    </button>
+  ));
   const [log, set] = useState([]);
   const catalog = window.DMG.services;
   const last = log.at(-1);
@@ -105,78 +115,22 @@ export function Chat({ t, open, request }) {
   useEffect(() => {
     end.current.scrollTop = end.current.scrollHeight;
   }, [log]);
-  const paused = useRef(false);
-  const results = useRef(new Map());
-  const [progress, report] = useState(null);
-  const [failed, fail] = useState(false);
-  const search = useRef(null);
-  const turn = useRef(0);
-  const busy = progress !== null;
-  function stop() {
-    turn.current++;
-    search.current?.close();
-    report(null);
-    paused.current = true;
-  }
-  useEffect(
-    () => () => {
-      turn.current++;
-      search.current?.close();
-    },
-    [],
-  );
-  async function refine(entry) {
-    const id = ++turn.current;
-
-    fail(false);
-    report(-1);
-    try {
-      search.current ??= createSearch();
-      const match = await search.current.find(entry.q, (p) => {
-        if (turn.current === id) report(p);
-      });
-      if (turn.current !== id) return;
-      results.current.set(entry.q, match);
-      set((prev) =>
-        prev.map((row) =>
-          row === entry ? { ...row, ...(match || {}), checked: true } : row,
-        ),
-      );
-    } catch {
-      if (turn.current === id) {
-        fail(true);
-        paused.current = true;
-        search.current?.close();
-      }
-    } finally {
-      if (turn.current === id) report(null);
-    }
-  }
   function reply(q, choice) {
-    if (busy) {
-      turn.current++;
-      search.current?.close();
-      report(null);
+    const intent = g ? (choice ? choice.intent : coachIntent(q)) : undefined;
+    if (intent !== undefined) {
+      const goal = g.goals.find(([id]) => id === intent);
+      set([
+        ...log,
+        { q, kind: "coach", intent, service: goal?.[0] ?? -1, plan: -1 },
+      ]);
+      return;
     }
-    fail(false);
-    const answer = (!choice && lookup(q)) || advise(q, last, catalog, choice);
-    const entry = { q, ...answer };
-    const eligible = !choice && canSearch(q, answer);
-    const cached = eligible && results.current.has(q);
-    if (cached) Object.assign(entry, results.current.get(q), { checked: true });
-    set((prev) => [...prev, entry]);
-    if (
-      eligible &&
-      !cached &&
-      !paused.current &&
-      allowAutomaticSearch(navigator)
-    )
-      refine(entry);
+    set([...log, { q, ...suggest(q, last, catalog, choice) }]);
   }
-  const all = { q: t("Tous les tarifs", "All prices"), kind: "all" };
+  const all = { q: t("Tous les services", "All services"), kind: "all" };
   const options =
     topic < 0
-      ? [...catalog.map((s, i) => ({ q: t(...s.label), service: i })), all]
+      ? [...catalog.map((s, i) => ({ q: t(...s.label), service: i }))]
       : [
           ...(last.plan < 0
             ? needs[topic].map((pair, i) => ({
@@ -201,69 +155,107 @@ export function Chat({ t, open, request }) {
         <h2>{t("Bonjour, moi c’est Pip !", "Hi, I’m Pip!")}</h2>
       </div>
       <small>
-        {t(
-          "Décrivez votre projet pour trouver une formule et son prix.",
-          "Describe your project to find a package and its price.",
-        )}
+        {g
+          ? t("Simulateur · Données fictives", "Simulator · Illustrative data")
+          : t(
+              "Guide gratuit · Quel produit fabriquez-vous et quelle décision devez-vous prendre ?",
+              "Free guide · What do you make, and what decision are you facing?",
+            )}
       </small>
-      <details className="miniInfo">
-        <summary>{t("Comment fonctionne Pip ?", "How does Pip work?")}</summary>
-        <small>
-          {t(
-            "Pip utilise d’abord le guide local. Si nécessaire, il télécharge MiniLM (environ 140 Mo la première fois, depuis Hugging Face et jsDelivr). Vos questions sont analysées sur cet appareil. Vous pouvez annuler la recherche.",
-            "Pip checks the local guide first. If needed, it downloads MiniLM (about 140 MB initially, from Hugging Face and jsDelivr). Your questions are analysed on this device. You can cancel the search.",
-          )}
-        </small>
-      </details>
+
       <div className="history" ref={end} role="log">
+        {g && (
+          <div className="simReply">
+            <p>{g.result}</p>
+            <p>{g.next}</p>
+            {!log.length && (
+              <>
+                <button
+                  className="link"
+                  onClick={() =>
+                    reply(t("Voir le détail", "See breakdown"), {
+                      intent: "result",
+                    })
+                  }
+                >
+                  {t("Voir le détail", "See breakdown")}
+                </button>
+                <p>{question}</p>
+              </>
+            )}
+          </div>
+        )}
         {log.map((entry, i) => (
           <div key={i}>
             <p className="bubble">{entry.q}</p>
-            <PipAdvice
-              entry={entry}
-              t={t}
-              catalog={catalog}
-              request={request}
-              reply={reply}
-              examples={journeys(t)}
-            />
+            {entry.kind === "coach" ? (
+              <div className="simReply">
+                {entry.service >= 0 ? (
+                  <>
+                    <p>{g.goals.find(([id]) => id === entry.service)[2]}</p>
+                    <p>
+                      {t(
+                        "Choisissez un créneau de 30 minutes. J’ai préparé un résumé que vous pouvez modifier avant de réserver.",
+                        "Choose a 30-minute slot. I’ve prepared a summary you can edit before booking.",
+                      )}
+                    </p>
+                    <button
+                      className="primary pipBooking"
+                      onClick={() => book(g.bookingBrief(entry.service))}
+                    >
+                      {t("Choisir un créneau", "Choose a time")} →
+                    </button>
+                    <br />
+                    <button
+                      className="link"
+                      onClick={() =>
+                        request(
+                          g.goals.find(([id]) => id === entry.service)[1] +
+                            "\n" +
+                            g.brief,
+                        )
+                      }
+                    >
+                      {t("Envoyer un message", "Send a message")} →
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    {entry.intent === "goals"
+                      ? question
+                      : entry.intent === "next"
+                        ? g.next
+                        : g.details}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <PipAdvice
+                entry={entry}
+                t={t}
+                catalog={catalog}
+                request={(msg) =>
+                  request(
+                    [msg, ...log.slice(-6).map((r) => r.q)]
+                      .join("\n")
+                      .slice(0, 4800),
+                  )
+                }
+                reply={reply}
+                examples={journeys(t)}
+              />
+            )}
           </div>
         ))}
       </div>
-      {busy ? (
-        <div className="miniStatus" role="status">
-          MiniLM ·{" "}
-          {progress < 0
-            ? t("Recherche locale…", "Searching locally…")
-            : progress < 100
-              ? progress +
-                t("% · ≈ 140 Mo au premier accès", "% · ≈ 140 MB first load")
-              : t("Recherche…", "Searching…")}{" "}
-          <button className="link" onClick={stop}>
-            {t("Annuler", "Cancel")}
-          </button>
-        </div>
-      ) : failed ? (
-        <small role="status">
-          {t(
-            "MiniLM indisponible. Le guide reste disponible.",
-            "MiniLM unavailable. The standard guide still works.",
-          )}
-        </small>
-      ) : last?.checked && !last.semantic ? (
-        <small role="status">
-          {t(
-            "Aucune correspondance fiable. Précisez votre objectif.",
-            "No confident match. Please clarify your goal.",
-          )}
-        </small>
-      ) : null}
       <div className="chips">
-        {options.map((option) => (
-          <button key={option.q} onClick={() => reply(option.q, option)}>
-            {option.q}
-          </button>
-        ))}
+        {g && (!last || (last.kind === "coach" && topic < 0))
+          ? goalButtons
+          : options.map((option) => (
+              <button key={option.q} onClick={() => reply(option.q, option)}>
+                {option.q}
+              </button>
+            ))}
       </div>
       <form
         className="chatline"
@@ -289,10 +281,26 @@ export function Chat({ t, open, request }) {
         </button>
       </form>
       <div className="actions">
+        {g && (
+          <button className="link" onClick={() => open("")}>
+            {t("Retour au simulateur", "Back to simulator")}
+          </button>
+        )}
         <button className="link" onClick={() => open("guide")}>
           {t("Préparer mon brief", "Build my brief")}
         </button>
-        <button className="link" onClick={() => open("message")}>
+        <button
+          className="link"
+          onClick={() =>
+            request(
+              log
+                .filter((r) => r.q)
+                .slice(-6)
+                .map((r) => r.q)
+                .join("\n"),
+            )
+          }
+        >
           {t("Écrire", "Contact")}
         </button>
         <button className="link" onClick={() => open("book")}>

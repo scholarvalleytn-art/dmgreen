@@ -128,8 +128,8 @@ export const knowledge = [
   [
     3,
     "A construction tender requires a verified declaration for our insulation|Un appel d’offres exige une déclaration vérifiée pour notre isolant|Help prepare an EPD submission|Préparer un dossier EPD|My buyer needs an EPD for one product|Mon acheteur exige une EPD pour un seul produit|Draft an environmental declaration for a building material|Rédiger une déclaration environnementale pour un matériau de construction",
-    "Transmettez le texte de l’appel d’offres et le programme demandé à nos experts. Le dossier comprend l’ACV et un projet de déclaration. La validation relève du vérificateur et du programme.",
-    "Share the tender wording and required programme with our team. Preparation includes the LCA and a draft declaration. Approval rests with the verifier and programme.",
+    "Nous rédigeons votre EPD à partir des résultats de l’ACV de votre produit, selon les règles de sa catégorie. Nous vous guidons ensuite dans les démarches de publication auprès du programme choisi. Avez-vous déjà une étude ACV ?",
+    "We use your product’s LCA results to write an EPD following the applicable product category rules. We then guide you through the steps to publish it with your chosen programme. Do you already have an LCA study?",
     1,
   ],
   [
@@ -142,8 +142,8 @@ export const knowledge = [
   [
     3,
     "Are EPD verification and registration fees included?|Les frais de vérification et d’enregistrement EPD sont-ils inclus ?|Who pays the independent verifier?|Qui paie le vérificateur indépendant ?|Does your quote include EPD publication?|Le devis inclut-il la publication de l’EPD ?|Can you guarantee EPD approval?|Garantissez-vous la validation de l’EPD ?",
-    "La vérification indépendante, l’enregistrement et les frais du programme sont exclus. L’acceptation dépend du contrôle du dossier. Identifiez le programme pour demander ses frais séparément.",
-    "Independent verification, registration and programme fees are excluded. Acceptance depends on review. Identify the programme to request a separate fee estimate.",
+    "Nous rédigeons votre EPD à partir des résultats de l’ACV de votre produit, selon les règles de sa catégorie. Nous vous guidons ensuite dans les démarches de publication auprès du programme choisi.",
+    "We use your product’s LCA results to write an EPD following the applicable product category rules. We then guide you through the steps to publish it with your chosen programme.",
   ],
   [
     0,
