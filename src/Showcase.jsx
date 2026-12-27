@@ -1,3 +1,6 @@
+import { coach } from "./coach.js";
+import { Pip } from "./Companion";
+import { scenario } from "./scenario.js";
 import React, { useState } from "react";
 import { ArrowUpRight, CheckCircle } from "@phosphor-icons/react";
 
@@ -25,51 +28,392 @@ function Bottle({ light }) {
     </svg>
   );
 }
-function Study({ t, lang }) {
-  const [weight, set] = useState(20);
-  const [volume, scale] = useState(1000);
-  // Per bottle, illustrative grams of CO2e for resin, forming and delivery.
-  const baseline = 25 * 2 + 10 + 5;
-  const saving = (25 - weight) * 2;
-  const fmt = (n) => n.toLocaleString(lang, { maximumFractionDigits: 1 });
-  const legend = [
-    t("Plastique", "Plastic"),
-    t("Fabrication", "Forming"),
-    t("Transport", "Transport"),
+export function Showcase({ book, t, lang, request, simulation, update, ask }) {
+  const { weight, volume, choices } = simulation;
+  const set = (weight) => update((old) => ({ ...old, weight })),
+    scale = (volume) => update((old) => ({ ...old, volume })),
+    choose = (f) =>
+      update((old) => ({
+        ...old,
+        choices: typeof f === "function" ? f(old.choices) : f,
+      }));
+  const guide = coach(simulation, t);
+  const anchor = React.useRef(null),
+    buddy = React.useRef(null);
+  const [inView, setInView] = useState(false);
+  React.useEffect(() => {
+    const section = anchor.current.closest("#case");
+    if (!window.IntersectionObserver) {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+  const [arrived, arrive] = useState(false),
+    [hidden, hide] = useState(false),
+    [goal, selectGoal] = useState(null),
+    [more, showMore] = useState(false);
+  React.useEffect(() => {
+    const el = anchor.current.parentElement.querySelector("label");
+    if (!window.IntersectionObserver) {
+      arrive(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          arrive(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "-60px 0px -5% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const [servicesShown, showServices] = useState(false);
+  const active = arrived && !hidden;
+  const target =
+    guide.id == null ? "finish" : guide.id > 2 ? "weight" : String(guide.id);
+  React.useEffect(() => {
+    if (target !== "finish") showServices(false);
+  }, [target]);
+  const chosen = guide.goals.find(([id]) => goal === id);
+
+  React.useLayoutEffect(() => {
+    const pet = buddy.current;
+    if (!active || target === "finish") return;
+    const panel = anchor.current.parentElement;
+    const destination = panel.querySelector(
+      target === "weight" ? "input[type=range]" : "[data-suggested=true]",
+    );
+    if (!destination) return;
+    const dock = anchor.current;
+    const row = destination.closest("label,.simChoice,summary");
+    function align() {
+      const rect = destination.getBoundingClientRect();
+      const origin = panel.getBoundingClientRect().top;
+      const center = rect.top + rect.height / 2 - origin;
+      if (pet) pet.style.top = center + "px";
+      const bottom = row.getBoundingClientRect().bottom - origin;
+      const y = Math.max(
+        bottom + 18,
+        center + (pet?.offsetHeight || 48) / 2 + 11,
+      );
+      dock.style.top = y + "px";
+      row.style.marginBottom =
+        Math.ceil(y - bottom + dock.offsetHeight + 17) + "px";
+    }
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(panel);
+    for (const child of panel.children)
+      if (child !== pet) observer.observe(child);
+    return () => {
+      observer.disconnect();
+      row.style.removeProperty("margin-bottom");
+    };
+  }, [active, inView, target, lang, more, goal]);
+  // Follow steps, never scroll events: leaving the simulator stays under visitor control.
+  const dragging = React.useRef(false);
+  React.useEffect(() => {
+    if (!active) return;
+    const dock = anchor.current,
+      panel = dock.parentElement;
+    const viewport = window.visualViewport;
+    let timer;
+    function cancel() {
+      clearTimeout(timer);
+    }
+    function follow() {
+      if (
+        dragging.current ||
+        document.querySelector("dialog[open]") ||
+        !buddy.current
+      )
+        return;
+      const finished = target === "finish";
+      const section = panel.closest("#case");
+      const row = finished
+        ? section.querySelector(
+            servicesShown
+              ? goal !== null
+                ? ".finishGoals .pipRecommendation"
+                : ".finishGoals"
+              : ".chartWalk",
+          )
+        : panel.querySelector(".pipTarget");
+      if (!row) return;
+      const bounds = (finished ? [row] : [row, buddy.current, dock]).map((el) =>
+        el.getBoundingClientRect(),
+      );
+      const top = Math.min(...bounds.map((b) => b.top)),
+        bottom = Math.max(...bounds.map((b) => b.bottom));
+      const edge = viewport?.offsetTop || 0;
+      const start =
+        Math.max(
+          edge,
+          document.querySelector("header")?.getBoundingClientRect().bottom || 0,
+        ) + 12;
+      const end = edge + (viewport?.height || window.innerHeight) - 16;
+      if (top >= start && bottom <= end) return;
+      const room = end - start - (bottom - top);
+      const delta = top - start - Math.max(0, room * 0.42);
+      if (Math.abs(delta) > 1)
+        window.scrollBy({
+          top: delta,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+    }
+    function queue() {
+      cancel();
+      if (!dragging.current)
+        timer = setTimeout(
+          follow,
+          matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 470,
+        );
+    }
+    function release() {
+      if (!dragging.current) return;
+      dragging.current = false;
+      queue();
+    }
+    function abort() {
+      dragging.current = false;
+      cancel();
+    }
+    queue();
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", abort);
+    window.addEventListener("pointerdown", cancel);
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchmove", cancel, { passive: true });
+    window.addEventListener("keydown", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", abort);
+      window.removeEventListener("pointerdown", cancel);
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchmove", cancel);
+      window.removeEventListener("keydown", cancel);
+    };
+  }, [active, target, more, simulation, lang, servicesShown, goal]);
+  const groups = [
+    [
+      t("Plastique", "Plastic"),
+      t("Vierge", "Virgin"),
+      t("50 % recyclé", "50% recycled"),
+    ],
+    [
+      t("Électricité", "Electricity"),
+      t("Réseau", "Grid"),
+      t("Solaire", "Solar"),
+    ],
+    [t("Livraison", "Delivery"), "500 km", "200 km"],
   ];
+  const fmt = (x) => x.toLocaleString(lang, { maximumFractionDigits: 2 });
+  const { base, parts, total, percent, saved, won } = scenario(
+    weight,
+    choices,
+    volume,
+  );
+  const kg = (n) => fmt((n * volume) / 1000);
+  const labels = [
+    t("Matière", "Material"),
+    t("Fabrication", "Forming"),
+    t("Livraison", "Delivery"),
+  ];
+  const prompt = won
+    ? t("Défi réussi !", "Challenge complete!")
+    : t("Objectif −30 %", "Goal −30%");
+  const summary = groups
+    .map(([label, ...options], i) => label + " · " + options[choices[i]])
+    .join(" / ");
+  const goalOptions = (
+    <>
+      <p>{t("Que souhaitez-vous faire ?", "What’s your goal?")}</p>
+      <div className="chips">
+        {guide.goals.map(([id, label]) => (
+          <button
+            key={id}
+            aria-pressed={goal === id}
+            onClick={() => selectGoal(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {chosen && (
+          <div className="pipRecommendation">
+            {chosen[2]}
+            <p>
+              {t(
+                "Choisissez un créneau de 30 minutes. J’ai préparé un résumé que vous pouvez modifier avant de réserver.",
+                "Choose a 30-minute slot. I’ve prepared a summary you can edit before booking.",
+              )}
+            </p>
+            <button
+              className="primary pipBooking"
+              onClick={() => book(guide.bookingBrief(chosen[0]))}
+            >
+              {t("Choisir un créneau", "Choose a time")} →
+            </button>
+            <br />
+            <button
+              className="link"
+              onClick={() => request(chosen[1] + "\n" + guide.brief)}
+            >
+              {t("Envoyer un message", "Send a message")} →
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
   return (
     <section id="case" className="show split">
-      <div>
+      <div className="pipBoard" data-guided={active} data-step={target}>
+        {active && !won && inView && (
+          <div ref={buddy} className="pipMover" aria-hidden="true">
+            <div className="pipBuddy">
+              <Pip />
+              {won && <span>✦</span>}
+              <i key={target}>➜</i>
+            </div>
+          </div>
+        )}
         <strong>
-          {t(
-            "Cas pratique · Données fictives",
-            "Case study · Illustrative data",
-          )}
+          {t("Simulateur · Données fictives", "Simulator · Illustrative data")}
         </strong>
-        <h2>
-          {t(
-            "Même jus, bouteille plus légère ?",
-            "Same juice, lighter bottle?",
-          )}
-        </h2>
+        <h2>{t("Mission −30 %", "Mission −30%")}</h2>
         <p>
           {t(
-            "Comparons deux bouteilles de 50 cl qui protègent le même jus aussi longtemps. Quel poids de plastique peut-on éviter ?",
-            "Compare two 500 ml bottles that keep the same juice fresh for the same time. How much plastic could we save?",
+            "Même jus, même bouteille de 50 cl. Pouvez-vous réduire de 30 % les émissions de son emballage ?",
+            "Same juice, same 500 ml capacity. Can you cut packaging emissions by 30%?",
           )}
         </p>
-        <label>
-          {t("Poids de la nouvelle bouteille", "New bottle weight")}{" "}
-          <b>{weight} g</b>
+        <div ref={anchor} className="pipDock" data-follow={active}>
+          {hidden ? (
+            <button className="again" onClick={() => hide(false)}>
+              ✦ {t("Faire revenir Pip", "Bring Pip back")}
+            </button>
+          ) : (
+            active &&
+            !won && (
+              <div className="simCoach">
+                <div className="pipTalk">
+                  <div aria-live="polite" aria-atomic="true">
+                    <div key={target} className="pipLine">
+                      <strong>
+                        {!saved
+                          ? t("Salut, c’est Pip !", "Hi, I’m Pip!")
+                          : won
+                            ? t("Bravo !", "You did it!")
+                            : t("Bien joué !", "Nice move!")}
+                      </strong>{" "}
+                      {!saved
+                        ? t(
+                            "Faisons plus léger. Glissez le curseur sur 20 g.",
+                            "Let’s go lighter. Move the slider to 20 g.",
+                          )
+                        : won
+                          ? t("Vous évitez ", "You save ") +
+                            fmt(saved) +
+                            " kg CO₂e. " +
+                            guide.why
+                          : t("Déjà ", "So far, ") +
+                            fmt(saved) +
+                            t(" kg CO₂e évités. ", " kg CO₂e saved. ") +
+                            guide.next}
+                    </div>
+                  </div>
+                  {guide.id != null && (
+                    <button
+                      className="pipTry"
+                      onClick={() =>
+                        guide.id > 2
+                          ? set(guide.id)
+                          : choose((old) =>
+                              old.map((v, j) => (j === guide.id ? 1 : v)),
+                            )
+                      }
+                    >
+                      {t("Essayer cette idée", "Try this idea")}
+                    </button>
+                  )}
+                  <button
+                    className="pipWhy"
+                    aria-expanded={more}
+                    onClick={() => showMore(!more)}
+                  >
+                    {more ? t("Moins", "Less") : t("Pourquoi ?", "Why?")}
+                  </button>
+                  <button
+                    className="pipDismiss"
+                    aria-label={t("Masquer Pip", "Hide Pip")}
+                    onClick={() => hide(true)}
+                  >
+                    ×
+                  </button>
+                  {more && (
+                    <div className="pipMath">
+                      {guide.result} {guide.details}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
+          )}
+        </div>
+        <label className={active && target === "weight" ? "pipTarget" : ""}>
+          {t("Poids de la bouteille", "Bottle weight")} <b>{weight} g</b>
           <input
             type="range"
+            onPointerDown={() => {
+              dragging.current = true;
+            }}
             min="15"
             max="25"
             value={weight}
+            aria-valuetext={weight + " g"}
             onChange={(e) => set(+e.target.value)}
           />
         </label>
-        <div className="volumes">
+        {groups.map(([name, ...options], i) => (
+          <div
+            className={
+              "simChoice " + (active && target === String(i) ? "pipTarget" : "")
+            }
+            key={i}
+            role="group"
+            aria-label={name}
+          >
+            <span>{name}</span>
+            {options.map((option, j) => (
+              <button
+                key={j}
+                data-suggested={active && target === String(i) && j === 1}
+                aria-pressed={choices[i] === j}
+                onClick={() =>
+                  choose((old) => old.map((n, k) => (i === k ? j : n)))
+                }
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div
+          className="volumes"
+          role="group"
+          aria-label={t("Quantité", "Quantity")}
+        >
           {[1000, 10000, 100000].map((n) => (
             <button
               key={n}
@@ -81,368 +425,189 @@ function Study({ t, lang }) {
           ))}{" "}
           {t("bouteilles", "bottles")}
         </div>
+        <button
+          className="again"
+          onClick={() => {
+            selectGoal(null);
+            showMore(false);
+            set(25);
+            scale(1000);
+            choose([0, 0, 0]);
+          }}
+        >
+          ↺ {t("Recommencer", "Reset")}
+        </button>
+        {active && !won && (
+          <div className="pipGoals">
+            <details open={goal !== null}>
+              <summary>
+                {t("Pip, quel service choisir ?", "Pip, which service fits?")}
+              </summary>
+              {goalOptions}
+            </details>
+          </div>
+        )}
       </div>
       <div className="report">
-        <h3>
-          {t("Empreinte carbone des emballages", "Packaging carbon footprint")}
-        </h3>
-        <small>
-          {t(
-            "Du plastique à la livraison · kg CO₂e",
-            "From resin to delivery · kg CO₂e",
-          )}
-        </small>
-        {[25, weight].map((w, i) => (
-          <div className="productRow" key={i}>
-            <Bottle light={i === 1} />
-            <div>
-              <div className="spread">
-                <span>
-                  {i ? t("Proposée", "Proposed") : t("Actuelle", "Current")} ·{" "}
-                  {w} g
-                </span>
-                <b>{fmt(((2 * w + 15) * volume) / 1000)} kg CO₂e</b>
-              </div>
-              <div className="stack">
-                {[2 * w, 10, 5].map((v, j) => (
-                  <span
-                    key={j}
-                    style={{ width: (100 * v) / baseline + "%" }}
-                    title={
-                      legend[j] + " · " + fmt((v * volume) / 1000) + " kg CO₂e"
-                    }
-                  >
-                    {fmt((v * volume) / 1000)}
+        <div className={"mission " + (won ? "won" : "")} role="status">
+          <div
+            className="dial"
+            style={{ "--arc": Math.min(100, (percent / 30) * 100) + "%" }}
+          >
+            <span>
+              {percent ? "−" : ""}
+              {fmt(Math.round(percent * 10) / 10)}%
+            </span>
+          </div>
+          <div>
+            <h3>
+              {won && <CheckCircle weight="fill" />} {prompt}
+            </h3>
+            <strong>
+              {t("Économie simulée", "Modelled savings")} · {fmt(saved)} kg CO₂e
+            </strong>
+          </div>
+        </div>
+
+        <div className="chartWalk">
+          {[base, parts].map((values, i) => (
+            <div className="productRow" key={i}>
+              <Bottle light={i === 1} />
+              <div>
+                <div className="spread">
+                  <span>
+                    {i
+                      ? t("Votre bouteille", "Your bottle")
+                      : t("Départ", "Original")}{" "}
+                    · {i ? weight : 25} g
                   </span>
-                ))}
+                  <b>{kg(i ? total : 65)} kg CO₂e</b>
+                </div>
+                <div className="stack" aria-hidden="true">
+                  {values.map((n, j) => (
+                    <span key={j} style={{ width: (100 * n) / 65 + "%" }} />
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-        <div className="keyline">
-          {legend.map((v) => (
-            <span key={v}>{v}</span>
           ))}
-        </div>
-        <div className="verdict" aria-live="polite">
-          <h3>
-            {saving
-              ? t(
-                  fmt((saving * 100) / baseline) + " % d’émissions en moins",
-                  fmt((saving * 100) / baseline) + "% lower emissions",
-                )
-              : t("Empreintes identiques", "Equal footprints")}
-          </h3>
-          {saving
-            ? t(
-                "Avec " +
-                  fmt((saving * volume) / 2000) +
-                  " kg de plastique en moins, vous évitez " +
-                  fmt((saving * volume) / 1000) +
-                  " kg CO₂e. Testez la résistance de la bouteille avant de changer de format.",
-                "Using " +
-                  fmt((saving * volume) / 2000) +
-                  " kg less plastic saves " +
-                  fmt((saving * volume) / 1000) +
-                  " kg CO₂e. Test the lighter bottle for breakage before switching.",
-              )
-            : t(
-                "Déplacez le curseur pour tester une bouteille plus légère.",
-                "Move the slider to try a lighter bottle.",
+          <div className="keyline">
+            {labels.map((l, j) => (
+              <span key={j}>
+                {l} · {kg(parts[j])}
+              </span>
+            ))}
+          </div>
+          {active && won && (
+            <div className="finishGuide">
+              {!servicesShown && inView && (
+                <div ref={buddy} className="finishPet" aria-hidden="true">
+                  <Pip />
+                  <span>↑</span>
+                </div>
               )}
+              <div className="finishSpeech" aria-live="polite">
+                <strong>{t("Bravo !", "You did it!")}</strong>{" "}
+                {t(
+                  "La barre du haut montre le départ, celle du bas votre choix. Pour ",
+                  "The top bar is the original, the lower bar is your design. For ",
+                )}
+                {fmt(volume)}
+                {t(" bouteilles, vous passez de ", " bottles, you go from ")}
+                {kg(65)}
+                {t(" à ", " to ")}
+                {kg(total)} kg CO₂e.
+                <p>
+                  {t("Économie simulée", "Modelled savings")} ·{" "}
+                  <b>
+                    {fmt(saved)} kg CO₂e ({fmt(Math.round(percent * 10) / 10)}{" "}
+                    %)
+                  </b>
+                  . {guide.why}
+                </p>
+                <button
+                  className="toGoals"
+                  aria-expanded={servicesShown}
+                  onClick={() => showServices(!servicesShown)}
+                >
+                  {servicesShown
+                    ? t("Revoir le graphique", "Review the chart")
+                    : t(
+                        "Quel service pour mon projet ?",
+                        "Which service fits my project?",
+                      )}{" "}
+                  {servicesShown ? "↑" : "↓"}
+                </button>
+                <button
+                  className="finishHide"
+                  aria-label={t("Masquer Pip", "Hide Pip")}
+                  onClick={() => hide(true)}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
         </div>
+        {active && won && servicesShown && (
+          <div className="finishGoals pipGoals">
+            {inView && (
+              <div ref={buddy} className="finishPet" aria-hidden="true">
+                <Pip />
+              </div>
+            )}
+            <div className="finishSpeech">
+              {goalOptions}
+              <button
+                className="finishHide"
+                aria-label={t("Masquer Pip", "Hide Pip")}
+                onClick={() => hide(true)}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+        <button className="simExplain" onClick={ask}>
+          {t("Continuer avec Pip", "Chat with Pip")} →
+        </button>
         <details>
           <summary>
-            {t("Comment lire ce résultat ?", "How is this calculated?")}
+            {t("D’où viennent ces chiffres ?", "How does it work?")}
           </summary>
           <p>
             {t(
-              "Par bouteille, nous supposons 2 g CO₂e par gramme de plastique, 10 g CO₂e pour la fabrication et 5 g CO₂e pour le transport. Le jus, le bouchon et la fin de vie sont exclus. Cet exemple illustre un seul indicateur. Une ACV complète examine aussi les autres impacts.",
-              "Per bottle we assume 2 g CO₂e per gram of plastic, 10 g CO₂e for forming and 5 g CO₂e for transport. Juice, caps and end of life are excluded. This example shows one indicator. A full LCA also assesses other impacts.",
+              "Exemple fictif en g CO₂e par bouteille. Multipliez le poids par 2 pour le plastique vierge ou par 1,5 pour le mélange à 50 % recyclé. Ajoutez 10 pour la fabrication sur réseau ou 3 pour le solaire, puis 0,01 par km de livraison. Le point de départ est de 65 g CO₂e.",
+              "Illustrative grams of CO₂e per bottle. Multiply weight by 2 for virgin plastic or 1.5 for the 50% recycled blend. Add 10 for grid-powered forming or 3 for solar, then 0.01 per delivery kilometre. The baseline is 65 g CO₂e.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Les barres indiquent les kg CO₂e pour le lot. On suppose une protection identique et une charge de transport fixe. Jus, bouchon et fin de vie exclus. Ce jeu explore le climat uniquement. Une ACV réelle exige vos données.",
+              "Bars show kg CO₂e per batch. We assume equal protection and a fixed freight load. Juice, caps and end of life are excluded. This game covers climate only. An actual LCA requires your data.",
             )}
           </p>
         </details>
+        <button
+          className="link"
+          onClick={() =>
+            request(
+              t(
+                "Je souhaite étudier mon emballage. Scénario fictif testé",
+                "I’d like to assess my packaging. Illustrative scenario tested",
+              ) +
+                " · " +
+                fmt(volume) +
+                " × " +
+                weight +
+                " g / " +
+                summary,
+            )
+          }
+        >
+          {t("Étudier mon produit", "Assess my product")} <ArrowUpRight />
+        </button>
       </div>
     </section>
-  );
-}
-
-function Illustration({ i }) {
-  return (
-    <svg
-      className="projectArt"
-      viewBox="0 0 320 140"
-      aria-hidden="true"
-      stroke="#09473e"
-      strokeWidth="2.5"
-      strokeLinejoin="round"
-      fill="#fbfff5"
-    >
-      <circle cx="165" cy="71" r="62" stroke="none" fill="#c8ef86" />
-      <ellipse
-        cx="164"
-        cy="124"
-        rx="98"
-        ry="6"
-        fill="#104a4120"
-        stroke="none"
-      />
-      {i === 0 ? (
-        <g>
-          {[80, 167].map((x, k) => (
-            <g key={x} transform={"translate(" + x + " 0)"}>
-              <path
-                d="M1 45h77l-10 71q-28 11-56 0Z"
-                fill={k ? "#85cb98" : "#fffdf1"}
-              />
-              <ellipse cx="40" cy="45" rx="41" ry="10" />
-              <path d="M10 45q30-10 60 0" fill="none" />
-              <text
-                x="40"
-                y="91"
-                textAnchor="middle"
-                fontSize="18"
-                fontWeight="700"
-                stroke="none"
-                fill="#09473e"
-              >
-                {k ? "PHB" : "PLA"}
-              </text>
-            </g>
-          ))}
-        </g>
-      ) : i === 1 ? (
-        <g>
-          <rect x="53" y="76" width="133" height="44" rx="22" fill="#60b784" />
-          <rect x="68" y="90" width="103" height="15" rx="8" />
-          {[194, 219, 244].map((x) => (
-            <g key={x}>
-              <rect x={x} y="22" width="19" height="99" rx="8" />
-              <rect
-                x={x + 3}
-                y="45"
-                width="13"
-                height="72"
-                rx="5"
-                fill="#47ac67"
-                stroke="none"
-              />
-              <circle cx={x + 8} cy="70" r="3" stroke="none" />
-              <circle cx={x + 11} cy="58" r="2" stroke="none" />
-            </g>
-          ))}
-          <path d="M203 22V14h50v8m-25-8v8" fill="none" />
-        </g>
-      ) : (
-        <g transform="rotate(-16 160 70)">
-          <path d="M61 75L44 42h14l29 23h48L99 14h17l63 51h65q25 0 32 11-4 9-30 9h-67l-63 43H99l36-43H81Z" />
-          <path
-            d="M83 75h151"
-            stroke="#46a977"
-            strokeDasharray="5 5"
-            strokeWidth="5"
-          />
-          <path d="M243 69l12 7h-16" fill="#12473e" />
-        </g>
-      )}
-    </svg>
-  );
-}
-function Projects({ t }) {
-  const [active, pick] = useState(0);
-  const items = [
-    [
-      t("Bioplastiques", "Bioplastics"),
-      2025,
-      t(
-        "PLA ou PHB, et après usage ?",
-        "PLA or PHB, and what happens after use?",
-      ),
-      [
-        t("PLA et PHB", "PLA and PHB"),
-        t("Compostage ou enfouissement", "Composting or landfill"),
-        t("Classement multicritère", "Multi-criteria ranking"),
-      ],
-      t(
-        "Dans les scénarios étudiés, le compostage obtenait généralement un meilleur score global que l’enfouissement. Les simulations ont testé l’influence de l’électricité, de l’eau, des enzymes et du transport.",
-        "In the scenarios studied, composting generally scored better overall than landfill. Simulations tested how electricity, water, enzymes and transport affected the results.",
-      ),
-    ],
-    [
-      t("Biodiesel de microalgues", "Algae biodiesel"),
-      2025,
-      t("Bassin ouvert ou réacteur fermé ?", "Open pond or closed reactor?"),
-      [
-        t("Deux cultures", "Two cultivation systems"),
-        t("Trois scénarios", "Three scenarios"),
-        t("Énergie, eau et sol", "Energy, water and land"),
-      ],
-      t(
-        "Le réacteur fermé demande une attention particulière à l’énergie. Pour les bassins ouverts, il faut aussi considérer l’eau, la surface et la contamination. Trois scénarios permettent de comparer ces contraintes selon le rendement et le mode d’alimentation en énergie.",
-        "Energy use is a key consideration for closed reactors. Open ponds also raise questions about water use, land and contamination. Three scenarios compare these constraints across different yields and energy supplies.",
-      ),
-    ],
-    [
-      t("Carburant aérien", "Aviation fuel"),
-      2024,
-      t(
-        "Des résidus de colza au carburant",
-        "From canola residues to jet fuel",
-      ),
-      [
-        t("Tourteau de colza", "Canola meal"),
-        t("Conversion et raffinage", "Conversion and upgrading"),
-        t("Distribution et vol", "Distribution and flight"),
-      ],
-      t(
-        "L’étude suit le carburant jusqu’à sa combustion. Elle teste comment les hypothèses sur les engrais et l’énergie de transformation modifient le bilan et repère les étapes qui pèsent sur les coûts et les impacts.",
-        "The study follows fuel through combustion. It tests how assumptions about fertiliser and process energy change the footprint and identifies stages that drive costs and impacts.",
-      ),
-    ],
-  ];
-  const [, year, title, steps, result] = items[active];
-  return (
-    <section id="projects" className="show tinted">
-      <strong>
-        {t("Expérience de notre équipe", "Our team’s experience")}
-      </strong>
-      <h2>{t("Projets ACV", "LCA projects")}</h2>
-      <div className="projectGrid">
-        {items.map(([name, y], i) => (
-          <button key={i} aria-pressed={active === i} onClick={() => pick(i)}>
-            <Illustration i={i} />
-            <span className="spread">
-              {name}
-              <ArrowUpRight />
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="projectBody" key={active}>
-        <div>
-          <small>openLCA · {year}</small>
-          <h3>{title}</h3>
-          <ol className="flow">
-            {steps.map((s, j) => (
-              <li key={j}>
-                {s}
-                {j < 2 && (
-                  <svg width="18" height="14" aria-hidden="true">
-                    <path
-                      d="M1 7h15m-5-5 5 5-5 5"
-                      stroke="currentColor"
-                      fill="none"
-                    />
-                  </svg>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <p>{result}</p>
-      </div>
-    </section>
-  );
-}
-
-function Pricing({ t, request, lang }) {
-  const [index, choose] = useState(0);
-  const services = window.DMG.services;
-  const service = services[index];
-  const packs = service.plans.map(({ title, description, items }) => [
-    t(...title),
-    t(...description),
-    ...items.map((pair) => t(...pair)),
-  ]);
-  const amount = (price) =>
-    Number.isFinite(price) && price > 0 ? (
-      <>
-        <small>{t("À partir de", "From")}</small>
-        <b>
-          {price.toLocaleString(lang)} <span>TND</span>
-        </b>
-      </>
-    ) : (
-      <b>{t("Sur devis", "Custom quote")}</b>
-    );
-  return (
-    <section className="show" id="pricing">
-      <strong>{t("Nos formules", "Our packages")}</strong>
-      <h2>{t("Tarifs", "Pricing")}</h2>
-      <p>
-        {t(
-          "Prix indicatifs hors taxes par étude. Nous confirmons le devis après un échange de 30 minutes sur votre projet et vos données.",
-          "Indicative prices per study, excluding tax. We confirm your quote after a 30-minute discussion about your project and data.",
-        )}
-      </p>
-      <div
-        className="servicePicker"
-        role="group"
-        aria-label={t("Choisir une prestation", "Choose a service")}
-      >
-        {services.map(({ label }, i) => (
-          <button key={i} aria-pressed={index === i} onClick={() => choose(i)}>
-            {t(...label)}
-          </button>
-        ))}
-      </div>
-      <h3 className="serviceTitle" aria-live="polite">
-        {t(...service.heading)}
-      </h3>
-      <div className="packages" key={index}>
-        {packs.map(([name, desc, ...list], i) => (
-          <div key={i}>
-            {i === 1 && (
-              <span className="pickLabel">
-                {t("Recommandé", "Recommended")}
-              </span>
-            )}
-            <h4>{name}</h4>
-            <p>{desc}</p>
-            <div className="rate">{amount(service.plans[i].price)}</div>
-            <ul>
-              {list.map((s) => (
-                <li key={s}>
-                  <CheckCircle />
-                  {s}
-                </li>
-              ))}
-            </ul>
-            <button
-              className="primary"
-              onClick={() =>
-                request(
-                  t(
-                    "Je souhaite un devis pour " +
-                      service.heading[0] +
-                      " – formule « " +
-                      name +
-                      " ». Mon projet : ",
-                    "Please quote " +
-                      service.heading[1] +
-                      " – " +
-                      name +
-                      ". My project: ",
-                  ),
-                )
-              }
-            >
-              {t("Demander un devis", "Request a quote")}
-              <ArrowUpRight />
-            </button>
-          </div>
-        ))}
-      </div>
-      <p className="extras">{t(...service.note)}</p>
-    </section>
-  );
-}
-export function Showcase(props) {
-  return (
-    <>
-      <Study {...props} />
-      <Projects {...props} />
-      <Pricing {...props} />
-    </>
   );
 }

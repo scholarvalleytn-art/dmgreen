@@ -8,7 +8,6 @@ window.DMG = {
     "https://script.google.com/macros/s/AKfycbyFIq7PESdclipO0mQ1YyDkrCFPM5o1vpNpraSZeijleecDcBxvHp4f4iaLAJ54u_PR/exec",
 };
 
-// Montants indicatifs HT par mission en TND. Remplacer le montant par null pour afficher « Sur devis ».
 // Chaque paire de textes contient la version française puis anglaise.
 window.DMG.services = [
   {
@@ -20,7 +19,6 @@ window.DMG.services = [
     ],
     plans: [
       {
-        price: 3500,
         title: ["Un produit", "One product"],
         description: [
           "Repérez les étapes qui pèsent le plus sur votre bilan.",
@@ -50,7 +48,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 6500,
         title: ["Comparaison", "Comparison"],
         description: [
           "Choisissez entre deux produits qui rendent le même service.",
@@ -80,7 +77,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 9000,
         title: ["Gamme", "Product range"],
         description: [
           "Identifiez les références à améliorer en priorité.",
@@ -120,7 +116,6 @@ window.DMG.services = [
     ],
     plans: [
       {
-        price: 3000,
         title: ["Premier bilan", "First inventory"],
         description: [
           "Mesurez les émissions directes et celles de l’énergie achetée.",
@@ -141,7 +136,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 6000,
         title: ["Chaîne de valeur", "Value chain"],
         description: [
           "Intégrez les achats, le transport et les autres émissions indirectes.",
@@ -165,7 +159,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 10500,
         title: ["Multisite", "Multi-site"],
         description: [
           "Comparez les sites et consolidez les résultats du groupe.",
@@ -202,7 +195,6 @@ window.DMG.services = [
     ],
     plans: [
       {
-        price: 2200,
         title: ["Sortie d’usine", "Factory gate"],
         description: [
           "Répondez à une demande de CO₂e par unité vendue.",
@@ -223,7 +215,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 4000,
         title: ["Cycle complet", "Full life cycle"],
         description: [
           "Suivez les émissions du produit jusqu’à sa fin de vie.",
@@ -247,7 +238,6 @@ window.DMG.services = [
         ],
       },
       {
-        price: 5700,
         title: ["Famille de produits", "Product family"],
         description: [
           "Comparez trois variantes fabriquées sur une même ligne.",
@@ -279,12 +269,11 @@ window.DMG.services = [
       "Environmental Product Declaration (EPD)",
     ],
     note: [
-      "Les prix couvrent notre accompagnement. La vérification indépendante, l’enregistrement et les frais du programme sont exclus. La publication dépend de la validation du dossier.",
-      "Prices cover consultancy only. Independent verification, registration and programme fees are excluded. Publication depends on approval.",
+      "Nous rédigeons votre EPD à partir des résultats de l’ACV de votre produit, selon les règles de sa catégorie. Nous vous guidons ensuite dans les démarches de publication auprès du programme choisi.",
+      "We use your product’s LCA results to write an EPD following the applicable product category rules. We then guide you through the steps to publish it with your chosen programme.",
     ],
     plans: [
       {
-        price: 2500,
         title: ["Diagnostic", "Readiness review"],
         description: [
           "Vérifiez les prérequis avant de lancer une déclaration.",
@@ -305,11 +294,10 @@ window.DMG.services = [
         ],
       },
       {
-        price: 8500,
         title: ["Dossier EPD", "EPD preparation"],
         description: [
-          "Préparez le dossier d’un produit pour une vérification externe.",
-          "Prepare a single product for external review.",
+          "Transformez les résultats de votre ACV en une EPD et découvrez comment la publier.",
+          "Turn your LCA results into an EPD and learn how to publish it.",
         ],
         items: [
           [
@@ -317,19 +305,18 @@ window.DMG.services = [
             "Scoping against programme rules",
           ],
           [
-            "Collecte guidée et ACV d’un produit",
-            "Guided data collection and single-product LCA",
+            "Analyse des résultats de l’ACV du produit",
+            "Review of the product LCA results",
           ],
           ["Tableaux des indicateurs requis", "Required indicator tables"],
           ["Rapport de projet et projet d’EPD", "Project report and draft EPD"],
           [
-            "Un cycle de réponses au vérificateur",
-            "One round of verifier responses",
+            "Guide de dépôt et de publication",
+            "Submission and publication guide",
           ],
         ],
       },
       {
-        price: 14500,
         title: ["EPD de gamme", "Family EPD"],
         description: [
           "Mutualisez le travail pour des produits similaires.",
@@ -353,8 +340,8 @@ window.DMG.services = [
             "Report and joint declaration draft",
           ],
           [
-            "Deux cycles de réponses au vérificateur",
-            "Two rounds of verifier responses",
+            "Guide de publication de la déclaration commune",
+            "Publication guide for the joint declaration",
           ],
         ],
       },

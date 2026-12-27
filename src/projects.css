@@ -1,0 +1,338 @@
+.hero h1 {
+  font-size: clamp(46px, 6.45vw, 124px);
+}
+.work {
+  padding: 4.5vw var(--pad);
+  scroll-margin-top: 80px;
+}
+.workPanel h3 {
+  font-size: clamp(26px, 2.6vw, 46px);
+  line-height: 1.09;
+  margin: 0.3em 0;
+}
+.workPanel p {
+  margin: 0.85em 0;
+}
+.workPanel figure {
+  background: #073f38;
+  color: #f6fff1;
+  margin: 0;
+  padding: clamp(20px, 2.5vw, 54px);
+  border-radius: 22px;
+}
+.workPanel figure small {
+  margin-top: 1.1em;
+  border-top: 1px solid #ffffff45;
+  padding-top: 1em;
+  line-height: 1.4;
+}
+.workPanel figcaption {
+  font-family: var(--display);
+  font-weight: 650;
+  margin-bottom: 1.4em;
+}
+.resultLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+.track {
+  background: #ffffff24;
+  border-radius: 9px;
+  height: 12px;
+  margin: 0.4em 0 1.25em;
+}
+.track i {
+  background: #c8ef86;
+  border-radius: 9px;
+  height: 100%;
+  display: block;
+}
+.workPanel figure > div:nth-child(3) i {
+  background: #73d7b3;
+}
+.workPanel ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+.workPanel li {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0.6em 0;
+}
+.workPanel li:before {
+  counter-increment: stage;
+  content: counter(stage, decimal-leading-zero);
+  font-weight: bold;
+  color: #c8ef86;
+}
+.workPanel figure > b {
+  color: #c8ef86;
+}
+
+.work {
+  overflow: hidden;
+  background: #f7f8ef;
+  color: #093b35;
+}
+.workHead,
+.slideNav,
+.workTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.workHead {
+  justify-content: space-between;
+  margin: 12px 0 24px;
+}
+.workHead h2 {
+  margin: 0;
+}
+.slideNav button,
+.workTabs button {
+  border: 1px solid #0a433a40;
+  padding: 10px 18px;
+  border-radius: 30px;
+  color: inherit;
+  font-size: 15px;
+}
+.slideNav button:hover,
+.workTabs button:hover {
+  background: #cff399;
+}
+.workTabs button[aria-pressed="true"] {
+  background: #073f38;
+  color: white;
+}
+.workPanel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  margin-top: 28px;
+  align-items: start;
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  aspect-ratio: 1.35;
+  background: #dbe3cd;
+  touch-action: pan-y;
+}
+.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scene span {
+  position: absolute;
+  bottom: 5%;
+  left: 4%;
+  max-width: 92%;
+  padding: 12px 17px;
+  background: #073f38ed;
+  color: white;
+  border-radius: 15px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.credit {
+  display: block;
+  font-size: 12px;
+  margin-top: 9px;
+}
+.credit a {
+  text-decoration: underline;
+  color: inherit;
+}
+.work summary {
+  cursor: pointer;
+  padding: 12px 0;
+  border-top: 1px solid #073f3838;
+  font-weight: bold;
+}
+.work details {
+  margin-bottom: 14px;
+}
+.workPanel figure small {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workPanel {
+    animation: studyIn 0.66s ease-out;
+  }
+  @keyframes studyIn {
+    from {
+      transform: translateX(-10%);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .work {
+    padding-block: 40px;
+  }
+  .workPanel {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .workTabs {
+    gap: 5px;
+  }
+  .workTabs button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .scene {
+    aspect-ratio: 1.6;
+  }
+  .scene span {
+    font-size: 13px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 11vw, 76px);
+  }
+}
+.workPanel figure .resultLine {
+  padding-right: max(0px, calc(106px - var(--pad)));
+}
+[data-theme="dark"] .work {
+  background: #102e29;
+  color: #f1f9ea;
+}
+[data-theme="dark"] .work :is(.workTabs, .slideNav) button {
+  border-color: #ffffff75;
+}
+[data-theme="dark"] .work .workTabs button[aria-pressed="true"],
+[data-theme="dark"] .work :is(.slideNav, .workTabs) button:hover {
+  background: #cff399;
+  color: #073f38;
+}
+[data-theme="dark"] .work summary {
+  border-color: #ffffff65;
+}
+
+.workPanel h4 {
+  font-size: 1em;
+  margin: 1.1em 0 0.25em;
+  font-weight: 750;
+}
+.workPanel h4 + p {
+  margin: 0 0 0.85em;
+}
+.processArt {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: absolute;
+  inset: 0;
+  padding: 0 4% 12%;
+  background: radial-gradient(ellipse at top left, #22695e, #063730);
+  color: #fff;
+}
+.processArt div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 28%;
+  height: 55%;
+  text-align: center;
+  font-size: clamp(12px, 1.1vw, 18px);
+  gap: 12px;
+  line-height: 1.16;
+}
+.processArt div svg {
+  background: #d7f6ab;
+  color: #114439;
+  width: clamp(48px, 6vw, 104px);
+  height: auto;
+  padding: 12%;
+  border-radius: 50%;
+}
+.processArt > svg {
+  font-size: clamp(16px, 2vw, 32px);
+  color: #c7ef95;
+}
+@media (max-width: 520px) {
+  .processArt {
+    padding-bottom: 22%;
+  }
+  .processArt div {
+    gap: 5px;
+  }
+  .workPanel .scene:has(.processArt) {
+    aspect-ratio: 1.38;
+  }
+}
+
+.workPanel .projectData {
+  padding: clamp(16px, 1.7vw, 26px);
+  margin: 16px 0;
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+.projectData figcaption {
+  font-size: 1em;
+  margin-bottom: 14px;
+}
+.projectData .track {
+  height: 10px;
+  margin: 0.35em 0 0.8em;
+}
+.projectData .resultLine b {
+  white-space: nowrap;
+}
+.projectData .axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82em;
+  color: #d5eddd;
+}
+.workPanel .projectData p {
+  margin: 14px 0 0;
+  line-height: 1.4;
+  color: #fff;
+}
+.projectData table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.projectData th {
+  text-align: left;
+  font-weight: 500;
+}
+.projectData th:not(:first-child),
+.projectData td {
+  text-align: center;
+  padding: 4px 2px;
+}
+.projectData td span {
+  display: inline-grid;
+  place-content: center;
+  border-radius: 9px;
+  background: #ffffff1c;
+  width: 90%;
+  min-height: 29px;
+}
+.projectData td [data-rank="1"] {
+  background: #c8ef86;
+  color: #073f38;
+  font-weight: bold;
+}
+@media (max-width: 410px) {
+  .projectData table {
+    font-size: 12px;
+  }
+  .workPanel .projectData .resultLine {
+    padding-right: 0;
+  }
+}

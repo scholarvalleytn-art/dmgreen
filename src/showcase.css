@@ -366,11 +366,7 @@
 .packages > div:nth-child(2) .primary:hover {
   background: white;
 }
-#pricing .extras {
-  font-size: 0.9em;
-  max-width: 100ch;
-  margin-top: 1.4rem;
-}
+
 @media (min-width: 901px) {
   .packages > div > p {
     min-height: 4.5em;
@@ -425,4 +421,654 @@
     font-size: 0.94em;
     border-radius: 14px;
   }
+}
+
+#case {
+  scroll-margin-top: 78px;
+}
+#case input[type="range"] {
+  width: 100%;
+  margin: 6px 0 10px;
+}
+#case .simChoice {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.22fr;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0;
+  font-size: 0.93em;
+}
+.simChoice button,
+.again {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 4px;
+  font-size: 0.95em;
+  color: inherit;
+}
+#case .simChoice button[aria-pressed="true"] {
+  background: #c5f18c;
+  color: #093f35;
+  border-color: #8eba56;
+  font-weight: 600;
+}
+#case .simChoice button:hover {
+  border-color: var(--green);
+}
+#case .volumes {
+  margin-top: 21px;
+}
+#case .again {
+  border: none;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#case .mission {
+  background: #083e38;
+  color: white;
+  border-radius: 19px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#case .mission h3 {
+  font-size: clamp(18px, 1.8vw, 32px);
+  color: white;
+  margin: 0 0 5px;
+}
+#case .mission strong {
+  color: #ccf5ab;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.94em;
+}
+#case .dial {
+  border-radius: 50%;
+  width: 96px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(#c1f677 var(--arc), #38695f 0);
+}
+#case .dial span {
+  background: #083e38;
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+#case .simHint {
+  font-size: 0.95em;
+  margin: 14px 0;
+  min-height: 3em;
+}
+#case .productRow {
+  margin: 5px 0;
+}
+#case .productRow svg {
+  height: 74px;
+  width: 39px;
+}
+#case .stack span {
+  height: 21px;
+}
+#case .keyline {
+  margin: 14px 0;
+  gap: 10px;
+}
+#case details {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+#case .link {
+  margin-top: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .won .dial {
+    animation: simWin 0.5s ease-out;
+  }
+  @keyframes simWin {
+    50% {
+      transform: scale(1.1) rotate(6deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #case .stack span {
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  #case .mission {
+    gap: 10px;
+    padding: 12px;
+  }
+  #case .dial {
+    width: 79px;
+    font-size: 14px;
+  }
+  #case .simChoice {
+    font-size: 14px;
+  }
+  #case .report {
+    padding: 14px;
+  }
+  #case .volumes {
+    font-size: 14px;
+  }
+  #case .mission strong {
+    font-size: 14px;
+  }
+}
+
+.simCoach {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--mist);
+  margin: 16px 0;
+  font-size: 0.92em;
+}
+.simCoach svg {
+  width: 49px;
+  flex: none;
+}
+#case .simCoach button,
+#case .simExplain {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin: 8px 12px 3px 0;
+  text-align: left;
+}
+#case .simExplain {
+  margin-block: 14px;
+}
+.simReply p {
+  margin: 8px 0;
+}
+.chat .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .simCoach svg {
+    width: 36px;
+  }
+  .simCoach {
+    padding: 11px;
+    gap: 7px;
+  }
+}
+
+.pipDock {
+  min-height: 137px;
+  margin-block: 12px;
+}
+#case .simCoach {
+  background: none;
+  padding: 0;
+  align-items: center;
+  gap: 15px;
+  margin: 0;
+}
+.pipBuddy {
+  position: relative;
+  flex: none;
+}
+.pipBuddy span {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  color: #78b326;
+  font-size: 24px;
+}
+#case .pipBuddy svg {
+  width: clamp(44px, 5vw, 70px);
+  display: block;
+}
+.pipTalk {
+  position: relative;
+  background: var(--mist);
+  border-radius: 20px;
+  padding: 14px 33px 12px 16px;
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pipTalk:before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 45%;
+  background: inherit;
+  width: 19px;
+  height: 19px;
+  transform: rotate(45deg);
+}
+#case .pipTalk strong {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+#case .pipTalk .pipDismiss {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  font-size: 21px;
+  text-decoration: none;
+}
+#case .pipTalk .pipTry {
+  background: #c5f18c;
+  color: #063f35;
+  text-decoration: none;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+#case .pipTalk button {
+  font-size: 14px;
+}
+.pipMath,
+.pipRecommendation {
+  padding-top: 12px;
+}
+#case label {
+  display: block;
+}
+#case .pipTarget {
+  position: relative;
+}
+#case .pipTarget:before {
+  content: "";
+  position: absolute;
+  inset: -3px -8px;
+  box-shadow: 0 0 0 2px #83ba43;
+  border-radius: 16px;
+  pointer-events: none;
+}
+#case button[data-suggested="true"] {
+  background: #e3f8c7;
+  color: #073f38;
+  border: 2px dashed #508d36;
+}
+.pipGoals {
+  margin-top: 14px;
+}
+.pipGoals summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.pipGoals .chips {
+  margin: 0;
+}
+.pipGoals .chips button[aria-pressed="true"] {
+  background: #c5f18c;
+  color: #093b35;
+}
+.pipRecommendation {
+  margin-top: 10px;
+  background: var(--mist);
+  border-radius: 14px;
+  padding: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pipBuddy {
+    animation: pipHop 0.64s ease-out;
+  }
+  .pipTalk,
+  .pipLine,
+  .pipRecommendation {
+    animation: sayPip 0.32s ease-out;
+  }
+  .pipTarget:before {
+    animation: pointPip 0.8s ease-in-out 2;
+  }
+  .pipBuddy span {
+    animation: twinklePip 0.65s ease-in-out 2;
+  }
+  @keyframes pipHop {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) rotate(-14deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(7deg);
+    }
+    80% {
+      transform: translateY(2px) rotate(-3deg);
+    }
+  }
+  @keyframes sayPip {
+    from {
+      opacity: 0;
+      transform: translateX(-7px);
+    }
+  }
+  @keyframes pointPip {
+    50% {
+      opacity: 0.38;
+    }
+  }
+  @keyframes twinklePip {
+    50% {
+      transform: rotate(50deg) scale(1.4);
+    }
+  }
+}
+@media (max-width: 520px) {
+  #case .simCoach {
+    gap: 11px;
+  }
+  .pipTalk {
+    padding: 12px 26px 12px 11px;
+    font-size: 14px;
+  }
+  .pipDock {
+    min-height: 156px;
+  }
+  #case .pipTalk button {
+    margin-right: 6px;
+    font-size: 13px;
+  }
+}
+
+/* The floating launcher, simulator coach and chat header share one mascot. */
+body:has(.pipMover, dialog[open]) button.pip {
+  display: none;
+}
+body:has(dialog[open]) .pipMover {
+  visibility: hidden;
+}
+.pipBoard {
+  position: relative;
+  --pet: clamp(44px, 4.5vw, 66px);
+  --lane: calc(var(--pet) + 26px);
+}
+#case .pipBoard[data-guided="true"] :is(label, .simChoice, .pipGoals summary) {
+  margin-right: var(--lane);
+}
+#case .pipMover {
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  width: var(--pet);
+  z-index: 2;
+}
+#case .pipBuddy svg {
+  width: 100%;
+}
+.pipBuddy i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 94%;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  font: bold 22px/1 system-ui;
+  color: var(--ink);
+}
+#case .pipTalk:before {
+  left: auto;
+  right: 28px;
+  top: auto;
+  bottom: -7px;
+}
+#case .pipDock {
+  min-height: 0;
+  margin-bottom: 24px;
+}
+#case .pipGoals summary {
+  padding-block: 12px;
+}
+#case .pipGoals p {
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pipMover {
+    transition: top 0.44s cubic-bezier(0.26, 0.8, 0.35, 1.09);
+  }
+  .pipBuddy i {
+    animation: guidePoint 0.65s ease-in-out 3;
+  }
+  @keyframes guidePoint {
+    50% {
+      translate: -5px 0;
+    }
+  }
+}
+@media (max-width: 480px) {
+  #case .pipBoard {
+    --pet: 40px;
+    --lane: 62px;
+  }
+  #case .pipBuddy i {
+    font-size: 18px;
+  }
+  #case .pipBoard[data-guided="true"] .simChoice {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr);
+    font-size: 13px;
+    gap: 4px;
+  }
+  #case .simChoice button {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 365px) {
+  #case .pipBoard[data-guided="true"] .simChoice {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  #case .simChoice > span {
+    grid-column: 1/-1;
+  }
+}
+
+#case .pipDock[data-follow="true"] {
+  position: absolute;
+  inset-inline: 0;
+  margin: 0;
+  z-index: 1;
+}
+#case .pipTalk:before {
+  bottom: auto;
+  top: -7px;
+  right: calc(var(--pet) / 2 - 9px);
+}
+#case .pipTalk {
+  min-width: 0;
+}
+#case .pipBoard[data-step="finish"] .pipGoals details:not([open]) {
+  display: flow-root;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #case .pipDock[data-follow="true"] {
+    transition: top 0.44s cubic-bezier(0.26, 0.8, 0.35, 1.09);
+  }
+}
+#case > .pipBoard {
+  padding-right: 0;
+}
+
+@media (max-height: 650px) {
+  #case .pipMath {
+    max-height: clamp(52px, calc(100dvh - 350px), 165px);
+    overflow: auto;
+  }
+  #case .pipTalk {
+    font-size: 13px;
+    line-height: 1.3;
+    padding-block: 9px;
+  }
+  #case .pipTalk button {
+    margin-top: 4px;
+  }
+}
+@media (max-height: 420px) {
+  #case .pipTalk {
+    font-size: 12px;
+  }
+  #case .pipMath {
+    max-height: 44px;
+  }
+  #case .pipBoard {
+    --pet: 36px;
+  }
+}
+
+body:has(.finishPet) button.pip {
+  display: none;
+}
+body:has(dialog[open]) .finishPet {
+  visibility: hidden;
+}
+.finishGuide,
+.finishGoals {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+.finishPet {
+  width: 52px;
+  flex: none;
+  position: relative;
+  margin-top: 8px;
+}
+.finishPet svg {
+  width: 100%;
+}
+.finishPet span {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  font-weight: 800;
+}
+.finishSpeech {
+  flex: 1;
+  position: relative;
+  border-radius: 16px;
+  background: var(--mist);
+  padding: 14px 25px 14px 15px;
+  min-width: 0;
+}
+.finishSpeech:before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 25px;
+  left: -6px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+#case .finishSpeech strong {
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#case .finishSpeech p {
+  margin: 6px 0;
+}
+.finishHide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 20px;
+  width: 28px;
+  height: 32px;
+}
+.toGoals {
+  background: #c5f18c;
+  color: #083e38;
+  padding: 9px 12px;
+  border-radius: 20px;
+  font-weight: 650;
+  text-align: left;
+}
+.finishGoals .chips {
+  gap: 7px;
+}
+.finishGoals .chips button {
+  border: 1px solid var(--line);
+  text-align: left;
+}
+@media (max-width: 520px) {
+  .finishPet {
+    width: 36px;
+  }
+  .finishSpeech {
+    padding: 10px 21px 10px 10px;
+    font-size: 14px;
+  }
+  .finishGoals,
+  .finishGuide {
+    gap: 8px;
+  }
+  .chartWalk .productRow svg {
+    height: 54px;
+  }
+  .chartWalk .keyline {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finishPet {
+    animation: pipHop 0.56s ease-out;
+  }
+  .finishSpeech {
+    animation: sayPip 0.35s ease-out;
+  }
+}
+@media (max-width: 365px) {
+  #case .finishSpeech {
+    font-size: 13px;
+    line-height: 1.32;
+  }
+  #case .finishSpeech strong:after {
+    display: none;
+  }
+  #case .finishSpeech .toGoals {
+    padding: 7px 10px;
+  }
+  #case .chartWalk .keyline {
+    margin: 9px 0;
+  }
+  #case .chartWalk .stack span {
+    height: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finishGuide .finishPet {
+    animation: reachChart 0.58s ease-out;
+  }
+  @keyframes reachChart {
+    from {
+      transform: translate(-44px, -34px) rotate(-14deg);
+      opacity: 0;
+    }
+    70% {
+      transform: translate(4px, -4px);
+    }
+  }
+}
+
+.pipBooking.primary {
+  font-size: 15px;
+  white-space: normal;
+  padding: 12px 16px;
+  max-width: 100%;
+  margin-block: 8px;
 }

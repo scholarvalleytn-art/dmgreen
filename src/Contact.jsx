@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { available, dayKey, times, displayTime } from "./calendar";
 const { formUrl, email } = window.DMG;
 
-export function Contact({ t, meeting, brief }) {
+export function Contact({ fromPip, t, meeting, brief }) {
   const today = dayKey(new Date());
   const [month, setMonth] = useState(today.slice(0, 7));
   const [day, pick] = useState("");
@@ -105,6 +105,16 @@ export function Contact({ t, meeting, brief }) {
           {t(
             "Mode aperçu. Envoyez votre demande par e-mail. Aucun créneau ne sera réservé automatiquement.",
             "Preview mode. Send your request by email. No time will be reserved automatically.",
+          )}
+        </p>
+      )}
+      {fromPip && (
+        <p className="note">
+          {brief.split("\n")[0]}
+          <br />
+          {t(
+            "Votre simulation est jointe dans le champ « Votre demande ». Vous pouvez la modifier avant de réserver.",
+            "Your simulation is included under “Your request”. You can edit it before booking.",
           )}
         </p>
       )}
@@ -263,7 +273,7 @@ export function Contact({ t, meeting, brief }) {
             <textarea
               name="message"
               defaultValue={brief}
-              rows={3}
+              rows={fromPip ? 8 : 3}
               required
               maxLength={5000}
             />
