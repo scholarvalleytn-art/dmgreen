@@ -29,11 +29,11 @@ export function coach({ weight, choices, volume }, t) {
   const [action, delta, id] = candidates.find((c) => c[1] > 0) || [];
   const next = r.won
     ? t(
-        "Défi réussi ! Avant de changer, testez la solidité et la conservation du jus.",
-        "You did it! Before switching, test bottle strength and shelf life.",
+        "Avant de changer, testez la solidité et la conservation du jus.",
+        "Before switching, test bottle strength and shelf life.",
       )
     : action +
-      t(" pour économiser encore ", " to save another ") +
+      t(" pour réduire les émissions de ", " to reduce emissions by ") +
       kg(delta) +
       " kg CO₂e.";
   const why = r.saved
