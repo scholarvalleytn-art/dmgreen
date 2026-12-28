@@ -2,32 +2,8 @@ import { coach } from "./coach.js";
 import { Pip } from "./Companion";
 import { scenario } from "./scenario.js";
 import React, { useState } from "react";
-import { ArrowUpRight, CheckCircle } from "@phosphor-icons/react";
+import { ArrowUpRight, DownloadSimple } from "@phosphor-icons/react";
 
-function Bottle({ light }) {
-  return (
-    <svg
-      width="52"
-      height="100"
-      viewBox="0 0 60 120"
-      aria-hidden="true"
-      fill={light ? "#bde96d" : "#abd3c1"}
-      stroke="#104a41"
-      strokeWidth="2"
-    >
-      <rect x="20" y="3" width="20" height="12" rx="3" fill="#135244" />
-      <path d="M22 15h16v12c0 12 13 13 13 28v51q0 9-9 9H18q-9 0-9-9V55c0-15 13-16 13-28Z" />
-      <path d="M9 57h42v31H9Z" fill="#fffdf2" />
-      <path d="M22 80Q15 66 40 63Q40 85 22 80M21 81l12-11" fill="#84c335" />
-      <path
-        d="M16 51l7-10M16 96v10"
-        stroke="white"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 export function Showcase({ book, t, lang, request, simulation, update, ask }) {
   const { weight, volume, choices } = simulation;
   const set = (weight) => update((old) => ({ ...old, weight })),
@@ -75,8 +51,13 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
   }, []);
   const [servicesShown, showServices] = useState(false);
   const active = arrived && !hidden;
+  const [review, setReview] = useState(null);
   const target =
-    guide.id == null ? "finish" : guide.id > 2 ? "weight" : String(guide.id);
+    review === simulation || guide.id == null
+      ? "finish"
+      : guide.id > 2
+        ? "weight"
+        : String(guide.id);
   React.useEffect(() => {
     if (target !== "finish") showServices(false);
   }, [target]);
@@ -217,7 +198,7 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
     [t("Livraison", "Delivery"), "500 km", "200 km"],
   ];
   const fmt = (x) => x.toLocaleString(lang, { maximumFractionDigits: 2 });
-  const { base, parts, total, percent, saved, won } = scenario(
+  const { base, parts, total, percent, saved } = scenario(
     weight,
     choices,
     volume,
@@ -228,9 +209,45 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
     t("Fabrication", "Forming"),
     t("Livraison", "Delivery"),
   ];
-  const prompt = won
-    ? t("Défi réussi !", "Challenge complete!")
-    : t("Objectif −30 %", "Goal −30%");
+  const won = target === "finish";
+  const pct = fmt(Math.round(percent * 10) / 10);
+  function exportData() {
+    const fields = [
+      [
+        t("Simulation fictive", "Illustrative scenario"),
+        t("Référence", "Baseline"),
+        t("Variante", "Alternative"),
+      ],
+      [t("Bouteilles", "Bottles"), volume, volume],
+      [t("Masse (g)", "Mass (g)"), 25, weight],
+      ...groups.map(([name, a, b], i) => [name, a, choices[i] ? b : a]),
+      ...labels.map((name, i) => [
+        name + " (kg CO₂e)",
+        (base[i] * volume) / 1000,
+        (parts[i] * volume) / 1000,
+      ]),
+      ["Total (kg CO₂e)", (65 * volume) / 1000, (total * volume) / 1000],
+      [t("Réduction (%)", "Reduction (%)"), 0, Math.round(percent * 100) / 100],
+    ];
+    const csv = fields
+      .map((row) =>
+        row
+          .map((v) =>
+            typeof v === "number" && lang === "fr"
+              ? String(v).replace(".", ",")
+              : v,
+          )
+          .join(lang === "fr" ? ";" : ","),
+      )
+      .join("\r\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+    );
+    link.download = "DM-Green-" + lang + "-simulation.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  }
   const summary = groups
     .map(([label, ...options], i) => label + " · " + options[choices[i]])
     .join(" / ");
@@ -277,7 +294,22 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
     </>
   );
   return (
-    <section id="case" className="show split">
+    <section id="case" className="show split studio">
+      <div className="studioIntro">
+        <span className="eyebrow">
+          {t(
+            "Simulation carbone · Données fictives",
+            "Carbon simulation · Illustrative data",
+          )}
+        </span>
+        <h2>{t("Comparer deux emballages", "Compare packaging options")}</h2>
+        <p>
+          {t(
+            "Une bouteille de 500 ml, à durée de conservation identique. Modifiez la conception ou la logistique et comparez les émissions pour un même volume de production.",
+            "One 500 ml bottle, equal shelf life. Adjust the design or delivery route to compare emissions for the same production volume.",
+          )}
+        </p>
+      </div>
       <div className="pipBoard" data-guided={active} data-step={target}>
         {active && !won && inView && (
           <div ref={buddy} className="pipMover" aria-hidden="true">
@@ -288,20 +320,34 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
             </div>
           </div>
         )}
-        <strong>
-          {t("Simulateur · Données fictives", "Simulator · Illustrative data")}
-        </strong>
-        <h2>{t("Mission −30 %", "Mission −30%")}</h2>
-        <p>
+        <h3>{t("Paramètres de la variante", "Alternative settings")}</h3>
+        <p className="baseSpec">
           {t(
-            "Même jus, même bouteille de 50 cl. Pouvez-vous réduire de 30 % les émissions de son emballage ?",
-            "Same juice, same 500 ml capacity. Can you cut packaging emissions by 30%?",
+            "Référence · 25 g de plastique vierge, électricité du réseau, 500 km de livraison.",
+            "Baseline · 25 g virgin plastic, grid electricity, 500 km delivery.",
           )}
         </p>
+        <div className="preset">
+          <button
+            onClick={() => update({ weight: 20, volume, choices: [0, 0, 0] })}
+          >
+            {t("Allègement", "Lightweight")}
+          </button>
+          <button
+            onClick={() => update({ weight: 25, volume, choices: [0, 1, 1] })}
+          >
+            {t("Énergie et fret", "Power and freight")}
+          </button>
+          <button
+            onClick={() => update({ weight: 20, volume, choices: [1, 1, 1] })}
+          >
+            {t("Scénario combiné", "Combined changes")}
+          </button>
+        </div>
         <div ref={anchor} className="pipDock" data-follow={active}>
           {hidden ? (
             <button className="again" onClick={() => hide(false)}>
-              ✦ {t("Faire revenir Pip", "Bring Pip back")}
+              {t("Afficher les conseils de Pip", "Show Pip’s advice")}
             </button>
           ) : (
             active &&
@@ -311,26 +357,9 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
                   <div aria-live="polite" aria-atomic="true">
                     <div key={target} className="pipLine">
                       <strong>
-                        {!saved
-                          ? t("Salut, c’est Pip !", "Hi, I’m Pip!")
-                          : won
-                            ? t("Bravo !", "You did it!")
-                            : t("Bien joué !", "Nice move!")}
+                        {t("Pip · Option à tester", "Pip · Option to test")}
                       </strong>{" "}
-                      {!saved
-                        ? t(
-                            "Faisons plus léger. Glissez le curseur sur 20 g.",
-                            "Let’s go lighter. Move the slider to 20 g.",
-                          )
-                        : won
-                          ? t("Vous évitez ", "You save ") +
-                            fmt(saved) +
-                            " kg CO₂e. " +
-                            guide.why
-                          : t("Déjà ", "So far, ") +
-                            fmt(saved) +
-                            t(" kg CO₂e évités. ", " kg CO₂e saved. ") +
-                            guide.next}
+                      {guide.next}
                     </div>
                   </div>
                   {guide.id != null && (
@@ -344,7 +373,7 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
                             )
                       }
                     >
-                      {t("Essayer cette idée", "Try this idea")}
+                      {t("Appliquer", "Apply")}
                     </button>
                   )}
                   <button
@@ -409,6 +438,7 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
             ))}
           </div>
         ))}
+        <div className="lotLabel">{t("Volume du lot", "Batch size")}</div>
         <div
           className="volumes"
           role="group"
@@ -426,6 +456,21 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
           {t("bouteilles", "bottles")}
         </div>
         <button
+          className="primary reviewScenario"
+          onClick={() => {
+            hide(false);
+            setReview(simulation);
+            document.querySelector(".report").scrollIntoView({
+              block: "start",
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            });
+          }}
+        >
+          {t("Analyser la variante", "Review comparison")} →
+        </button>
+        <button
           className="again"
           onClick={() => {
             selectGoal(null);
@@ -435,7 +480,7 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
             choose([0, 0, 0]);
           }}
         >
-          ↺ {t("Recommencer", "Reset")}
+          {t("Rétablir la référence", "Reset to baseline")}
         </button>
         {active && !won && (
           <div className="pipGoals">
@@ -449,36 +494,36 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
         )}
       </div>
       <div className="report">
-        <div className={"mission " + (won ? "won" : "")} role="status">
-          <div
-            className="dial"
-            style={{ "--arc": Math.min(100, (percent / 30) * 100) + "%" }}
-          >
+        <div className="impactHead" role="status">
+          <div>
+            {t("Émissions de la variante", "Alternative emissions")}
+            <h3>
+              {kg(total)} <small>kg CO₂e</small>
+            </h3>
             <span>
-              {percent ? "−" : ""}
-              {fmt(Math.round(percent * 10) / 10)}%
+              {fmt(volume)} {t("bouteilles", "bottles")} · {fmt(total)} g CO₂e /{" "}
+              {t("unité", "unit")}
             </span>
           </div>
-          <div>
-            <h3>
-              {won && <CheckCircle weight="fill" />} {prompt}
-            </h3>
-            <strong>
-              {t("Économie simulée", "Modelled savings")} · {fmt(saved)} kg CO₂e
-            </strong>
+          <div className="difference">
+            <b>
+              {saved ? "−" : ""}
+              {pct} %
+            </b>
+            <span>
+              {fmt(saved)} kg CO₂e {t("évités", "avoided")}
+            </span>
           </div>
         </div>
-
         <div className="chartWalk">
           {[base, parts].map((values, i) => (
             <div className="productRow" key={i}>
-              <Bottle light={i === 1} />
               <div>
                 <div className="spread">
                   <span>
                     {i
-                      ? t("Votre bouteille", "Your bottle")
-                      : t("Départ", "Original")}{" "}
+                      ? t("Variante", "Alternative")
+                      : t("Référence", "Baseline")}{" "}
                     · {i ? weight : 25} g
                   </span>
                   <b>{kg(i ? total : 65)} kg CO₂e</b>
@@ -491,13 +536,29 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
               </div>
             </div>
           ))}
-          <div className="keyline">
-            {labels.map((l, j) => (
-              <span key={j}>
-                {l} · {kg(parts[j])}
-              </span>
-            ))}
-          </div>
+          <table className="impactRows">
+            <thead>
+              <tr>
+                <th>kg CO₂e</th>
+                <th>{t("Référence", "Baseline")}</th>
+                <th>{t("Variante", "Alternative")}</th>
+                <th>{t("Évités", "Avoided")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((l, j) => (
+                <tr key={j}>
+                  <th scope="row">
+                    <i />
+                    {l}
+                  </th>
+                  <td>{kg(base[j])}</td>
+                  <td>{kg(parts[j])}</td>
+                  <td>{kg(base[j] - parts[j])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           {active && won && (
             <div className="finishGuide">
               {!servicesShown && inView && (
@@ -507,23 +568,13 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
                 </div>
               )}
               <div className="finishSpeech" aria-live="polite">
-                <strong>{t("Bravo !", "You did it!")}</strong>{" "}
-                {t(
-                  "La barre du haut montre le départ, celle du bas votre choix. Pour ",
-                  "The top bar is the original, the lower bar is your design. For ",
-                )}
-                {fmt(volume)}
-                {t(" bouteilles, vous passez de ", " bottles, you go from ")}
-                {kg(65)}
-                {t(" à ", " to ")}
-                {kg(total)} kg CO₂e.
+                <strong>{t("Interprétation", "Interpretation")}</strong>
                 <p>
-                  {t("Économie simulée", "Modelled savings")} ·{" "}
-                  <b>
-                    {fmt(saved)} kg CO₂e ({fmt(Math.round(percent * 10) / 10)}{" "}
-                    %)
-                  </b>
-                  . {guide.why}
+                  {guide.why}{" "}
+                  {t(
+                    "Vérifiez le poids, les données fournisseur et la résistance de l’emballage avant de décider.",
+                    "Confirm the weight, supplier data and packaging strength before deciding.",
+                  )}
                 </p>
                 <button
                   className="toGoals"
@@ -568,6 +619,10 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
             </div>
           </div>
         )}
+        <button className="downloadScenario" onClick={exportData}>
+          <DownloadSimple /> {t("Exporter la comparaison", "Export comparison")}{" "}
+          · CSV
+        </button>
         <button className="simExplain" onClick={ask}>
           {t("Continuer avec Pip", "Chat with Pip")} →
         </button>
@@ -583,8 +638,8 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
           </p>
           <p>
             {t(
-              "Les barres indiquent les kg CO₂e pour le lot. On suppose une protection identique et une charge de transport fixe. Jus, bouchon et fin de vie exclus. Ce jeu explore le climat uniquement. Une ACV réelle exige vos données.",
-              "Bars show kg CO₂e per batch. We assume equal protection and a fixed freight load. Juice, caps and end of life are excluded. This game covers climate only. An actual LCA requires your data.",
+              "Les barres indiquent les kg CO₂e pour le lot. On suppose une protection identique et une charge de transport fixe. Jus, bouchon et fin de vie exclus. Seul le climat est évalué. Une ACV réelle exige vos données.",
+              "Bars show kg CO₂e per batch. We assume equal protection and a fixed freight load. Juice, caps and end of life are excluded. This comparison covers climate only. An actual LCA requires your data.",
             )}
           </p>
         </details>
@@ -611,3 +666,4 @@ export function Showcase({ book, t, lang, request, simulation, update, ask }) {
     </section>
   );
 }
+import "./studio.css";

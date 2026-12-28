@@ -1,3 +1,4 @@
+import {Deliverables} from './Deliverables'
 import {CarbonBadge} from './CarbonBadge'
 import {Projects} from './Projects'
 import {Showcase} from './Showcase'
@@ -18,7 +19,7 @@ import {
 import { studies, classify } from "./guide";
 import { analyze } from "./ai";
 import { Contact } from './Contact'
-import { Pip, Chat, Pipeline } from './Companion'
+import { Pip, Chat } from './Companion'
 const { email, aiUrl } = window.DMG;
 function save(text) {
   const link = document.createElement("a");
@@ -69,15 +70,15 @@ export function App() {
   }, [theme]);
   const t = (fr, en) => (lang === "fr" ? fr : en);
   const services = studies(t),
-    [expanded, expand] = useState(-1),
+
     [menu, toggle] = useState(false),
     [modal, setModal] = useState(""),
     [meetingNote,setMeetingNote]=useState(""),
     dialog = useRef(null);
   function open(view){setMeetingNote("");setModal(view)}
   function bookSimulation(note){setMeetingNote(note);setModal("book")}
-  const hover = useRef(null);
-const [simulation,setSimulation]=useState({weight:25,volume:1000,choices:[0,0,0]})
+
+const [simulation,setSimulation]=useState({weight:20,volume:10000,choices:[0,0,0]})
 const [guided,guideSim]=useState(false)
 function openPip(){const box=document.getElementById('case').getBoundingClientRect();guideSim(box.top<innerHeight*.65&&box.bottom>innerHeight*.35);open("chat")}
   const [step, go] = useState(0),
@@ -245,59 +246,8 @@ function openPip(){const box=document.getElementById('case').getBoundingClientRe
             {ask}
           </div>
         </section>
-        <Projects t={t} request={message=>{setQuote(message);open("quote")}}/><section id="services" className="split">
-          <div>
-            <h2>{nav[1][1]}</h2>
-            <p>
-              {t(
-                "Nos experts ACV vous accompagnent du cadrage à la restitution des résultats.",
-                "Our LCA experts guide you from defining the scope to presenting the results.",
-              )}
-            </p>
-          </div>
-          <div>
-            {services.map(([name, iso, detail], i) => (
-              <article key={i}
-                onPointerEnter={e=>{
-                  if(e.pointerType!=="mouse" || !matchMedia("(hover:hover)").matches) return
-                  clearTimeout(hover.current)
-                  hover.current=setTimeout(()=>expand(i),350)
-                }}
-                onPointerLeave={()=>clearTimeout(hover.current)}
-                onPointerDown={()=>clearTimeout(hover.current)}>
-                <button
-                  className="service"
-                  aria-expanded={expanded === i}
-                  onClick={() => expand(expanded === i ? -1 : i)}
-                >
-                  <span>0{i + 1}</span>
-                  <span>
-                    {name}
-                    <small>{iso}</small>
-                  </span>
-                  <ArrowUpRight />
-                </button>
-                {expanded === i && (
-                  <div className="detail">
-                    <p>{detail}</p><Pipeline t={t} i={i}/>
-                    <button
-                      className="link"
-                      onClick={() => {
-                        start();
-                        choose(i);
-                        go(2);
-                        open("guide");
-                      }}
-                    >
-                      {t("Préparer cette mission", "Prepare this study")}
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-        <section className="split tinted" id="method">
+        <Projects t={t} request={message=>{setQuote(message);open("quote")}}/><Deliverables services={services} t={t} start={i=>{start();choose(i);go(2);open("guide")}}/>
+<section className="split tinted" id="method">
           <div>
             <h2>{t("Notre approche", "Our approach")}</h2>
             <p>
